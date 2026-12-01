@@ -31,6 +31,8 @@ import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3';
 import theme from 'theme';
 const queryClient = new QueryClient();
 
+const isRecaptchaEnabled = process.env.NODE_ENV === 'production' && !!process.env.REACT_APP_RECAPTCHA_KEY;
+
 function App() {
   const paypalOptions = {
     clientId: process.env.REACT_APP_PAYPAL_CLIENT_ID ?? '',
@@ -39,48 +41,55 @@ function App() {
     components: 'buttons'
   };
 
+  const app = (
+    <PayPalScriptProvider options={paypalOptions}>
+      <QueryClientProvider client={queryClient}>
+        <ReactQueryDevtools initialIsOpen={false} />
+        <ChakraProvider theme={theme}>
+          <BrowserRouter>
+            <FirebaseProvider>
+              <AuthProvider>
+                <Routes>
+                  <Route path="/activate-purchased-license/:provider/:orderId" element={<ActivateLicense />} />
+                  <Route
+                    path="/additional-purchased-license/:provider/:orderId/:businessId/:quantity"
+                    element={<BusinessPurchaseAdditionalLicenses />}
+                  />
+                  <Route path="/activate-license/:licenseId" element={<ActivateExistingLicense />} />
+
+                  {/* <Route path="/business-discount" element={<BusinessDiscount />} exact={true} /> */}
+                  <Route path="/business-discount" element={<BusinessDiscount />} />
+                  <Route
+                    path="/business-discount/callback/:provider/:orderId/:id"
+                    element={<BusinessDiscountCallback />}
+                  />
+
+                  <Route path="/beta-sign-up" element={<BetaSignUp />} />
+                  <Route path="/reset-password/:code" element={<ResetPassword />} />
+
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/oauth/waiting-room" element={<WaitingRoom />} />
+                  <Route path="/pencilSpacesLogin" element={<PencilLoginPage />} />
+                  <Route path="/*" element={<PagesRouter />} />
+                  {/* <PagesRouter /> */}
+                </Routes>
+              </AuthProvider>
+            </FirebaseProvider>
+          </BrowserRouter>
+        </ChakraProvider>
+        <ToastContainer />
+      </QueryClientProvider>
+    </PayPalScriptProvider>
+  );
+
+  if (!isRecaptchaEnabled) {
+    return app;
+  }
+
   return (
     <GoogleReCaptchaProvider reCaptchaKey={process.env.REACT_APP_RECAPTCHA_KEY}>
-      <PayPalScriptProvider options={paypalOptions}>
-        <QueryClientProvider client={queryClient}>
-          <ReactQueryDevtools initialIsOpen={false} />
-          <ChakraProvider theme={theme}>
-            <BrowserRouter>
-              <FirebaseProvider>
-                <AuthProvider>
-                  <Routes>
-                    <Route path="/activate-purchased-license/:provider/:orderId" element={<ActivateLicense />} />
-                    <Route
-                      path="/additional-purchased-license/:provider/:orderId/:businessId/:quantity"
-                      element={<BusinessPurchaseAdditionalLicenses />}
-                    />
-                    <Route path="/activate-license/:licenseId" element={<ActivateExistingLicense />} />
-
-                    {/* <Route path="/business-discount" element={<BusinessDiscount />} exact={true} /> */}
-                    <Route path="/business-discount" element={<BusinessDiscount />} />
-                    <Route
-                      path="/business-discount/callback/:provider/:orderId/:id"
-                      element={<BusinessDiscountCallback />}
-                    />
-
-                    <Route path="/beta-sign-up" element={<BetaSignUp />} />
-                    <Route path="/reset-password/:code" element={<ResetPassword />} />
-
-
-                    <Route path="/login" element={<LoginPage />} />
-                    <Route path="/oauth/waiting-room" element={<WaitingRoom />} />
-                    <Route path="/pencilSpacesLogin" element={<PencilLoginPage />} />
-                    <Route path="/*" element={<PagesRouter />} />
-                    {/* <PagesRouter /> */}
-                  </Routes>
-                </AuthProvider>
-              </FirebaseProvider>
-            </BrowserRouter>
-          </ChakraProvider>
-          <ToastContainer />
-        </QueryClientProvider>
-      </PayPalScriptProvider>
-    </GoogleReCaptchaProvider >
+      {app}
+    </GoogleReCaptchaProvider>
   );
 }
 
