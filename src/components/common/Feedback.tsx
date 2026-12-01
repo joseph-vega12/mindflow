@@ -76,7 +76,8 @@ export const Feedback: FC = () => {
           marginBottom="md"
           flexDirection="column"
           backgroundColor="white"
-          boxShadow="large"
+          boxShadow="xl"
+          zIndex={20}
         >
           <ChakraHeading fontSize="xl" marginBottom="sm" color="blue.500">
             Send a feedback
