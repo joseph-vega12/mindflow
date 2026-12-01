@@ -65,10 +65,17 @@ export const Feedback: FC = () => {
   };
 
   return (
-    <ChakraFlex position="absolute" bottom="8" right="8" flexDirection="column" alignItems="flex-end">
+    <ChakraFlex
+      position="absolute"
+      bottom={{ base: '72px', lg: 8 }}
+      right={{ base: 4, lg: 8 }}
+      flexDirection="column"
+      alignItems="flex-end"
+      zIndex={25}
+    >
       {feedbackDisclosure.isOpen && (
         <ChakraFlex
-          width="400px"
+          width={{ base: 'min(400px, calc(100vw - 2rem))', lg: '400px' }}
           border="sm"
           padding="lg"
           borderColor="gray.300"

@@ -13,8 +13,8 @@ import { ELicenseStatus } from 'types';
 import {
   AppSidebar,
   Header,
-  SidebarRouteItem,
-  useResponsiveNav
+  MOBILE_BOTTOM_NAV_HEIGHT,
+  SidebarRouteItem
 } from 'components/layout';
 
 export const MainLayout: FC = ({ children, ...props }) => {
@@ -23,7 +23,6 @@ export const MainLayout: FC = ({ children, ...props }) => {
 
   const { user } = useAuthContext();
   const { licensesQuery } = useLicenses();
-  const { isOpen, onToggle, onClose } = useResponsiveNav();
 
   const isLicenseValid = useMemo(() => {
     const { license } = user.userDetails;
@@ -76,13 +75,14 @@ export const MainLayout: FC = ({ children, ...props }) => {
     <ChakraFlex width="100%" maxW="100%" height="100vh" position="relative">
       {!isLicenseValid && <BlockWall />}
       <PageLoading isLoading={licensesQuery.isLoading || licensesQuery.isFetching} w="100%" h="100%">
-        <AppSidebar routes={routes} isOpen={isOpen} onClose={onClose} onToggle={onToggle} />
+        <AppSidebar routes={routes} />
         <ChakraFlex
           height="100%"
           flex="1"
           minW={0}
           flexDirection="column"
           padding={{ base: 4, md: 6, lg: 'xl' }}
+          paddingBottom={{ base: `calc(${MOBILE_BOTTOM_NAV_HEIGHT} + 1rem)`, md: `calc(${MOBILE_BOTTOM_NAV_HEIGHT} + 1.5rem)`, lg: 'xl' }}
           overflowY="auto"
           overflowX="auto"
         >

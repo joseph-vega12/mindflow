@@ -17,14 +17,13 @@ import { ownerReportsRoutes } from 'pages/ownerReports/routes';
 import {
   AppSidebar,
   Header,
-  SidebarRouteItem,
-  useResponsiveNav
+  MOBILE_BOTTOM_NAV_HEIGHT,
+  SidebarRouteItem
 } from 'components/layout';
 import { useLicenses } from 'lib/customHooks';
 
 export const ReportsLayout: FC = ({ children, ...props }) => {
   const { isOwner } = useLicenses();
-  const { isOpen, onToggle, onClose } = useResponsiveNav();
 
   const navigate = useNavigate();
 
@@ -39,13 +38,14 @@ export const ReportsLayout: FC = ({ children, ...props }) => {
 
   return (
     <ChakraFlex width="100%" maxW="100%" height="100vh" overflow="hidden">
-      <AppSidebar routes={routes} isOpen={isOpen} onClose={onClose} onToggle={onToggle} />
+      <AppSidebar routes={routes} />
       <ChakraFlex
         flex="1"
         minW={0}
         maxW="100%"
         height="100%"
         padding={{ base: 4, md: 6, lg: 'xl' }}
+        paddingBottom={{ base: `calc(${MOBILE_BOTTOM_NAV_HEIGHT} + 1rem)`, md: `calc(${MOBILE_BOTTOM_NAV_HEIGHT} + 1.5rem)`, lg: 'xl' }}
         gridGap={{ base: 4, lg: 'xl' }}
         overflow="auto"
         flexDirection="column"
