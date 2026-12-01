@@ -18,7 +18,7 @@ export const NextLessons: FC<NextLessonsProps> = ({ playlists, watchedVideosIds 
 
   return (
     <BaseCard width="100%" title="Speed Reading and Mindset Videos" height="100%">
-      <SimpleGrid width="100%" marginTop="md" columns={2} gap="xl">
+      <SimpleGrid width="100%" marginTop="md" columns={{ base: 1, sm: 2 }} gap={3}>
         {playlists?.map((playlist) => {
           const nextVideo = playlist.playlist.find((video) => !watchedVideosIds.includes(video.mediaid));
 
@@ -26,8 +26,8 @@ export const NextLessons: FC<NextLessonsProps> = ({ playlists, watchedVideosIds 
 
           return (
             <ChakraFlex flexDirection="column" key={playlist.feedid}>
-              <ChakraFlex marginBottom="md">
-                <ChakraText marginRight="md" fontSize="sm" fontWeight="bold" as="span">
+              <ChakraFlex marginBottom="md" alignItems="center" gap={2}>
+                <ChakraText fontSize="sm" fontWeight="bold" as="span" noOfLines={2}>
                   {playlist.title}
                 </ChakraText>
                 <ChakraBadge
@@ -37,6 +37,7 @@ export const NextLessons: FC<NextLessonsProps> = ({ playlists, watchedVideosIds 
                   borderRadius="xs"
                   colorScheme="red"
                   variant="solid"
+                  flexShrink={0}
                 >
                   {watchedVideos.length || 0}/{playlist.playlist.length || 0}
                 </ChakraBadge>

@@ -19,53 +19,43 @@ export const ActivitiesResume: FC<ActivitiesResumeProps> = ({
   finishedSpeedReads = 0,
   finishedVideos = 0
 }) => {
+  const items = [
+    { icon: 'diagnostic-test' as const, value: finishedDiagnostics, label: 'Diagnostics' },
+    { icon: 'speed-reading-test' as const, value: finishedSpeedReads, label: 'Speed Assessments' },
+    { icon: 'practices' as const, value: finishedPractices, label: 'Practice' },
+    { icon: 'brain_eye_coordination_mono' as const, value: finishedBrainEye, label: 'Brain Eye Coordination' },
+    { icon: 'videos_watched' as const, value: finishedVideos, label: 'Videos Watched' }
+  ];
+
   return (
-    <ChakraFlex paddingX={{ md: 'xl', lg: 'none' }} flexDirection="column">
-      <ChakraGrid marginBottom="md" templateColumns="1fr 2fr 2fr" alignItems="center">
-        <Icon name="diagnostic-test" fontSize="3xl" color="teal.500" />
-        <ChakraHeading as="h5" fontWeight="300" fontSize="4xl" textAlign="center">
-          {finishedDiagnostics ?? '-'}
-        </ChakraHeading>
-        <ChakraHeading as="h4" fontWeight="500" fontSize={{ lg: 'lg', md: 'md' }}>
-          Diagnostics
-        </ChakraHeading>
-      </ChakraGrid>
-      <ChakraGrid marginBottom="md" templateColumns="1fr 2fr 2fr" alignItems="center">
-        <Icon color="teal.500" name="speed-reading-test" fontSize="3xl" />
-        <ChakraHeading as="h5" fontWeight="300" fontSize="4xl" textAlign="center">
-          {finishedSpeedReads ?? '-'}
-        </ChakraHeading>
-        <ChakraHeading as="h4" fontWeight="500" fontSize={{ lg: 'lg', md: 'md' }}>
-          Speed Assessments
-        </ChakraHeading>
-      </ChakraGrid>
-      <ChakraGrid marginBottom="md" templateColumns="1fr 2fr 2fr" alignItems="center">
-        <Icon color="teal.500" name="practices" fontSize="3xl" />
-        <ChakraHeading as="h5" fontWeight="300" fontSize="4xl" textAlign="center">
-          {finishedPractices ?? '-'}
-        </ChakraHeading>
-        <ChakraHeading as="h4" fontWeight="500" fontSize={{ lg: 'lg', md: 'md' }}>
-          Practice
-        </ChakraHeading>
-      </ChakraGrid>
-      <ChakraGrid marginBottom="md" templateColumns="1fr 2fr 2fr" alignItems="center">
-        <Icon color="teal.500" name="brain_eye_coordination_mono" fontSize="3xl" />
-        <ChakraHeading as="h5" fontWeight="300" fontSize="4xl" textAlign="center">
-          {finishedBrainEye ?? '-'}
-        </ChakraHeading>
-        <ChakraHeading as="h4" fontWeight="500" fontSize={{ lg: 'lg', md: 'md' }}>
-          Brain Eye Coordination
-        </ChakraHeading>
-      </ChakraGrid>
-      <ChakraGrid marginBottom="md" templateColumns="1fr 2fr 2fr" alignItems="center">
-        <Icon color="teal.500" name="videos_watched" fontSize="3xl" />
-        <ChakraHeading as="h5" fontWeight="300" fontSize="4xl" textAlign="center">
-          {finishedVideos ?? '-'}
-        </ChakraHeading>
-        <ChakraHeading as="h4" fontWeight="500" fontSize={{ lg: 'lg', md: 'md' }}>
-          Videos Watched
-        </ChakraHeading>
-      </ChakraGrid>
+    <ChakraFlex paddingX={{ base: 'none', md: 'xl', lg: 'none' }} flexDirection="column" minW={0} w="100%" maxW="100%">
+      {items.map(({ icon, value, label }) => (
+        <ChakraGrid
+          key={label}
+          marginBottom="md"
+          templateColumns="auto minmax(0, 1fr) minmax(0, 1.5fr)"
+          alignItems="center"
+          gap={2}
+          minW={0}
+          w="100%"
+        >
+          <Icon name={icon} fontSize={{ base: '2xl', lg: '3xl' }} color="teal.500" flexShrink={0} />
+          <ChakraHeading as="h5" fontWeight="300" fontSize={{ base: '2xl', lg: '4xl' }} textAlign="center" minW={0}>
+            {value ?? '-'}
+          </ChakraHeading>
+          <ChakraHeading
+            as="h4"
+            fontWeight="500"
+            fontSize={{ base: 'sm', md: 'md', lg: 'lg' }}
+            whiteSpace="normal"
+            wordBreak="break-word"
+            lineHeight="short"
+            minW={0}
+          >
+            {label}
+          </ChakraHeading>
+        </ChakraGrid>
+      ))}
     </ChakraFlex>
   );
 };

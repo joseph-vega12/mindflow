@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useMemo, useState } from 'react';
+import React, { FC, useEffect, useMemo } from 'react';
 
 import {
   Button as ChakraButton,
@@ -17,7 +17,12 @@ import { FiltersFormProvider } from 'components/Pages/Owner/FiltersFormProvider'
 import { Icon } from 'components/common';
 import { OwnerContextProvider } from 'components/Pages/Owner';
 import { ownerRoutes } from 'pages/owner/routes';
-import { Header, Sidebar, SidebarRouteItem } from 'components/layout';
+import {
+  AppSidebar,
+  Header,
+  SidebarRouteItem,
+  useResponsiveNav
+} from 'components/layout';
 import { useLicenses } from 'lib/customHooks';
 
 function routeMatches(pathname: string, routePath: string): boolean {
@@ -30,8 +35,8 @@ function routeMatches(pathname: string, routePath: string): boolean {
 }
 
 export const OwnerLayout: FC<React.PropsWithChildren<Record<string, unknown>>> = ({ children, ...props }) => {
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const { isOwner } = useLicenses();
+  const { isOpen, onToggle, onClose } = useResponsiveNav();
 
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -57,35 +62,44 @@ export const OwnerLayout: FC<React.PropsWithChildren<Record<string, unknown>>> =
   }, [isOwner, navigate]);
 
   return (
-    <ChakraFlex width="100%" height="100vh">
-      <Sidebar routes={routes} isCollapsed={isSidebarCollapsed} setCollapsed={setIsSidebarCollapsed} />
-      <ChakraFlex width="100%" height="100%" padding="xl" gridGap="xl" overflow="auto" flexDirection="column">
+    <ChakraFlex width="100%" maxW="100%" height="100vh" overflow="hidden">
+      <AppSidebar routes={routes} isOpen={isOpen} onClose={onClose} onToggle={onToggle} />
+      <ChakraFlex
+        flex="1"
+        minW={0}
+        maxW="100%"
+        height="100%"
+        padding={{ base: 4, md: 6, lg: 'xl' }}
+        gridGap={{ base: 4, lg: 'xl' }}
+        overflow="auto"
+        flexDirection="column"
+      >
         <Header />
         <ChakraFlex w="100%" minW={0} maxW="100%" flexDir="column">
-          <ChakraFlex
-            w="100%"
-            maxW="100%"
-            minW={0}
-            my="md"
-            flexDirection={{ md: 'column', lg: 'row' }}
-            justifyContent="flex-start"
-            alignItems={{ lg: 'center' }}
-            gap={{ base: 'md', lg: '50px' }}
-          >
             <ChakraFlex
-              marginBottom={{ sm: 'md', lg: 0 }}
-              flex="0 0 auto"
-              alignItems="center"
+              w="100%"
+              maxW="100%"
+              minW={0}
+              my="md"
+              flexDirection={{ base: 'column', lg: 'row' }}
+              justifyContent="flex-start"
+              alignItems={{ lg: 'center' }}
+              gap={{ base: 'md', lg: '50px' }}
             >
-              <ChakraHeading
-                fontSize="3xl"
-                fontWeight="bold"
-                color="blue.500"
-                whiteSpace="nowrap"
+              <ChakraFlex
+                marginBottom={{ base: 'md', lg: 0 }}
+                flex="0 0 auto"
+                alignItems="center"
               >
-                Owner Dashboard
-              </ChakraHeading>
-            </ChakraFlex>
+                <ChakraHeading
+                  fontSize={{ base: '2xl', md: '3xl' }}
+                  fontWeight="bold"
+                  color="blue.500"
+                  whiteSpace="nowrap"
+                >
+                  Owner Dashboard
+                </ChakraHeading>
+              </ChakraFlex>
             <ChakraFlex
               flex="0 0 auto"
               flexShrink={0}

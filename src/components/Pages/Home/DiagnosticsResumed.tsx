@@ -53,32 +53,34 @@ export const DiagnosticsResumed: FC<DiagnosticsTestProps> = ({ diagnostics, resu
 
   return (
     <BaseCard title="Diagnostic Tests">
-      <ChakraFlex height="100%" gridGap="sm" flexDirection="column">
+      <ChakraFlex gridGap="sm" flexDirection="column" minW={0}>
         {diagnosticsWithResultsList.map(({ diagnostic, result }) => {
           return (
             <ChakraFlex
               key={diagnostic.id}
               alignItems="center"
+              minW={0}
+              gap={2}
               paddingBottom="sm"
               borderBottom="sm"
               borderBottomColor="gray.200"
               _last={{ border: 'none' }}
             >
-              <Icon marginRight="sm" {...getIconProps({ diagnostic, result })} />
+              <Icon flexShrink={0} {...getIconProps({ diagnostic, result })} />
               <ChakraHeading
-                isTruncated
                 as="h3"
-                width="100%"
+                flex="1"
+                minW={0}
                 fontWeight="500"
-                fontSize={{
-                  lg: 'md',
-                  xl: 'lg'
-                }}
+                fontSize={{ base: 'sm', lg: 'md', xl: 'lg' }}
+                whiteSpace="normal"
+                wordBreak="break-word"
+                lineHeight="short"
               >
                 {diagnostic.name}
               </ChakraHeading>
-              <ChakraFlex textAlign="right">
-                <ChakraHeading as="h3" fontSize="2xl" fontWeight="500">
+              <ChakraFlex textAlign="right" flexShrink={0}>
+                <ChakraHeading as="h3" fontSize={{ base: 'lg', lg: '2xl' }} fontWeight="500" whiteSpace="nowrap">
                   {result ? `${result.scorePercentage ?? 0}%` : '-'}
                 </ChakraHeading>
               </ChakraFlex>

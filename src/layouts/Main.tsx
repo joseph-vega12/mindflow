@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useMemo, useState } from 'react';
+import React, { FC, useEffect, useMemo } from 'react';
 
 import { Flex as ChakraFlex } from '@chakra-ui/react';
 import { get } from 'lodash';
@@ -10,7 +10,12 @@ import { useLicenses } from 'lib/customHooks';
 
 import { BlockWall, Feedback, PageLoading } from 'components/common';
 import { ELicenseStatus } from 'types';
-import { Header, Sidebar, SidebarRouteItem } from 'components/layout';
+import {
+  AppSidebar,
+  Header,
+  SidebarRouteItem,
+  useResponsiveNav
+} from 'components/layout';
 
 export const MainLayout: FC = ({ children, ...props }) => {
   const navigate = useNavigate();
@@ -18,8 +23,7 @@ export const MainLayout: FC = ({ children, ...props }) => {
 
   const { user } = useAuthContext();
   const { licensesQuery } = useLicenses();
-
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
+  const { isOpen, onToggle, onClose } = useResponsiveNav();
 
   const isLicenseValid = useMemo(() => {
     const { license } = user.userDetails;
@@ -47,15 +51,6 @@ export const MainLayout: FC = ({ children, ...props }) => {
     handleTutorialWall();
   }, [location.pathname]);
 
-  // useEffect(() => {
-  //   if (licensesQuery.isSuccess) {
-  //     const individualLicenses = licensesQuery.data.filter((license) => license.type === ELicenseType.INDIVIDUAL);
-
-  //     // todo: handle expired
-  //     // todo: handle multiple licenses
-  //   }
-  // }, [licensesQuery]);
-
   const routes = useMemo(() => {
     const allowedRoutes: SidebarRouteItem[] = [
       { path: '/', icon: 'home', label: 'Dashboard' },
@@ -65,9 +60,7 @@ export const MainLayout: FC = ({ children, ...props }) => {
       { path: '/diagnostics', icon: 'book', label: 'Diagnostics' },
       { path: '/profile', icon: 'user', label: 'Profile' },
       { path: '/faq', icon: 'help-outline', label: 'FAQ' }
-      // { path: '/extras', icon: 'triangle-up', label: 'Add-ons' },
     ];
-
 
     if (licensesQuery.isSuccess) {
       const canAccessBusiness = licensesQuery.data.some((license) => license.type === 'BUSINESS_OWNER');
@@ -80,15 +73,23 @@ export const MainLayout: FC = ({ children, ...props }) => {
   }, [licensesQuery]);
 
   return (
-    <ChakraFlex width="100%" height="100vh" position="relative">
+    <ChakraFlex width="100%" maxW="100%" height="100vh" position="relative">
       {!isLicenseValid && <BlockWall />}
       <PageLoading isLoading={licensesQuery.isLoading || licensesQuery.isFetching} w="100%" h="100%">
-        <Sidebar routes={routes} isCollapsed={isSidebarCollapsed} setCollapsed={setIsSidebarCollapsed} />
-        <ChakraFlex height="100%" width="100%" flexDirection="column" padding="xl" overflow="auto">
+        <AppSidebar routes={routes} isOpen={isOpen} onClose={onClose} onToggle={onToggle} />
+        <ChakraFlex
+          height="100%"
+          flex="1"
+          minW={0}
+          flexDirection="column"
+          padding={{ base: 4, md: 6, lg: 'xl' }}
+          overflowY="auto"
+          overflowX="auto"
+        >
           <BineauralBeatsProvider>
             <Header />
           </BineauralBeatsProvider>
-          <ChakraFlex margin={{ lg: '40px auto 40px', md: 'none' }} minW="90%" maxW="100%">
+          <ChakraFlex margin={{ base: '12px 0', md: '24px 0', lg: '40px auto' }} w="100%" minW={0}>
             {React.Children.map(children, (child: any) => React.cloneElement(child, { ...props }))}
           </ChakraFlex>
         </ChakraFlex>

@@ -1,20 +1,24 @@
-import React, { FC, useEffect, useMemo, useState } from 'react';
+import React, { FC, useEffect, useMemo } from 'react';
 
 import { Flex as ChakraFlex } from '@chakra-ui/react';
 import { FiActivity, FiUsers } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
-import { VscGraph } from 'react-icons/vsc';
 
-import { Header, Sidebar, SidebarRouteItem } from 'components/layout';
+import {
+  AppSidebar,
+  Header,
+  SidebarRouteItem,
+  useResponsiveNav
+} from 'components/layout';
 
 import { ELicenseType } from 'types';
 import { PageLoading } from 'components/common';
 import { useBusiness, useLicenses } from 'lib/customHooks';
 
 export const BusinessLayout: FC = ({ children, ...props }) => {
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const navigate = useNavigate();
+  const { isOpen, onToggle, onClose } = useResponsiveNav();
 
   const { licensesQuery } = useLicenses();
   const { businessId } = useBusiness();
@@ -27,12 +31,10 @@ export const BusinessLayout: FC = ({ children, ...props }) => {
       { path: ['/business', businessId, 'activities'].join('/'), as: FiActivity, label: 'Activities' },
       { path: ['/business', businessId, 'students'].join('/'), as: FiUsers, label: 'Students' },
       { path: ['/business', businessId, 'profile'].join('/'), icon: 'user', label: 'Profile' }
-      // { path: ['/business', businessId, 'reports'].join('/'), as: VscGraph, label: 'Reports' }
-      // { path: ['/business', businessId, 'profile'], icon: 'user', label: 'Profile' }
     ] as SidebarRouteItem[];
 
     return routes;
-  }, [licensesQuery]);
+  }, [licensesQuery, businessId]);
 
   useEffect(() => {
     if (licensesQuery.isSuccess) {
@@ -46,9 +48,18 @@ export const BusinessLayout: FC = ({ children, ...props }) => {
   }, [licensesQuery]);
 
   return (
-    <ChakraFlex width="100%" height="100vh">
-      <Sidebar routes={sidebarRoutes} isCollapsed={isSidebarCollapsed} setCollapsed={setIsSidebarCollapsed} />
-      <ChakraFlex width="100%" height="100%" padding="xl" gridGap="xl" overflow="auto" flexDirection="column">
+    <ChakraFlex width="100%" maxW="100%" height="100vh" overflow="hidden">
+      <AppSidebar routes={sidebarRoutes} isOpen={isOpen} onClose={onClose} onToggle={onToggle} />
+      <ChakraFlex
+        flex="1"
+        minW={0}
+        maxW="100%"
+        height="100%"
+        padding={{ base: 4, md: 6, lg: 'xl' }}
+        gridGap={{ base: 4, lg: 'xl' }}
+        overflow="auto"
+        flexDirection="column"
+      >
         <Header />
         <PageLoading isLoading={!licensesQuery.isSuccess}>
           {licensesQuery.data && React.Children.map(children, (child: any) => React.cloneElement(child, { ...props }))}

@@ -136,16 +136,15 @@ export const Home: FC = () => {
 
   const speedTestResultsQuantity = get(user, ['userDetails', 'activity', 'counters', 'speedRead'], 0);
   return (
-    <ChakraFlex width="100%" height="100%" flexDirection="column">
+    <ChakraFlex width="100%" maxW="100%" minW={0} height="100%" flexDirection="column" gap={4}>
+      {/* Dense 3-col desktop starts at xl (~1280). lg–xl stays stacked to avoid squish with sidebar. */}
       <ChakraGrid
         width="100%"
-        marginBottom="lg"
-        height={{ lg: '350px', md: 'fit-content' }}
-        minHeight={{ lg: '350px', md: 'fit-content' }}
+        minW={0}
+        gap={4}
         gridTemplateColumns={{
-          md: '1fr',
-          lg: 'repeat(3, 1fr)',
-          xl: '1fr 1fr 2fr'
+          base: '1fr',
+          xl: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr)'
         }}
       >
         <DiagnosticsResumed
@@ -153,12 +152,7 @@ export const Home: FC = () => {
           isLoading={diagnosticsIsLoading}
           resumedDiagnotiscsResults={resumedDiagnosticResults}
         />
-        <ChakraFlex
-          width="100%"
-          flexDirection="column"
-          paddingX={{ lg: 'lg', md: 'none' }}
-          marginY={{ md: 'lg', lg: 'none' }}
-        >
+        <ChakraFlex width="100%" height="100%" minW={0} flexDirection="column" gap={4}>
           <ProgressCard
             flex="1"
             title="Speed Assessment"
@@ -169,7 +163,6 @@ export const Home: FC = () => {
           />
           <ProgressCard
             flex="1"
-            marginY="lg"
             title="Practices Completed"
             value={practiceTestsResults.length}
             total={essaysSizeQuery.data ?? 0}
@@ -183,105 +176,117 @@ export const Home: FC = () => {
             total={userStats?.wordSpeed.bestWordSpeed}
           />
         </ChakraFlex>
-        <BaseCard
-          title="Reading Speed and Comprehension History"
-          maxWidth={{
-            lg: '320px',
-            xl: 'unset'
-          }}
-        >
-          <ChakraFlex width="100%" height="90%" justifyContent="center" alignItems="center">
-            <ChakraFlex width="100%" height="250px">
+        <BaseCard title="Reading Speed and Comprehension History" minW={0} w="100%">
+          <ChakraFlex width="100%" justifyContent="center" alignItems="center">
+            <ChakraFlex width="100%" height={{ base: '180px', xl: '250px' }} minW={0}>
               <UserEvolutionChart stats={userStats} />
             </ChakraFlex>
           </ChakraFlex>
         </BaseCard>
       </ChakraGrid>
+
       <ChakraGrid
         width="100%"
-        marginBottom="lg"
-        height={{ lg: '350px', md: 'fit-content' }}
-        minHeight={{ lg: '350px', md: 'fit-content' }}
-        gridTemplateColumns={{ lg: '1.5fr 1fr 1.5fr', md: '1fr' }}
+        minW={0}
+        gap={4}
+        alignItems="stretch"
+        gridTemplateColumns={{
+          base: '1fr',
+          xl: 'minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1.4fr)'
+        }}
       >
-        <ChakraFlex width="100%">
+        <ChakraFlex width="100%" minW={0}>
           <Loading width="100%" isLoading={playlistsLoading} boxSize="lg">
             <NextLessons playlists={playlists} watchedVideosIds={watchedVideosIds} />
           </Loading>
         </ChakraFlex>
-        <ChakraFlex paddingX={{ lg: 'lg', md: 'none' }} marginY={{ md: 'lg', lg: 'none' }}>
-          <ChakraGrid width="100%" gridTemplateColumns={{ lg: '1fr 1fr', md: '1fr 1fr 1fr' }} color="white">
-            <BaseCard
-              minHeight={{ lg: 190, md: 140 }}
-              marginRight="sm"
-              cursor="pointer"
-              background="teal.500"
-              marginBottom={{ lg: 'lg', md: 'none' }}
-              _hover={{ bg: 'teal.300' }}
-              onClick={() => navigate('/library')}
+
+        <ChakraGrid
+          width="100%"
+          height="100%"
+          minW={0}
+          gap={3}
+          gridTemplateColumns={{ base: '1fr 1fr', md: '1fr 1fr 1fr', xl: '1fr 1fr' }}
+          gridTemplateRows={{ base: 'auto', xl: '1fr 1fr' }}
+          color="white"
+        >
+          <BaseCard
+            w="100%"
+            h="100%"
+            minW={0}
+            minH={{ base: '110px', xl: 0 }}
+            cursor="pointer"
+            background="teal.500"
+            _hover={{ bg: 'teal.300' }}
+            onClick={() => navigate('/library')}
+          >
+            <ChakraFlex flexDirection="column" alignItems="center" justifyContent="space-around" height="100%">
+              <Icon name="practice_skills" fontSize={{ base: '3xl', xl: '4xl' }} />
+              <ChakraHeading as="h2" textAlign="center" fontSize={{ base: 'sm', xl: 'md' }}>
+                Practice
+                <br />
+                Skills
+              </ChakraHeading>
+            </ChakraFlex>
+          </BaseCard>
+          <BaseCard
+            w="100%"
+            h="100%"
+            minW={0}
+            minH={{ base: '110px', xl: 0 }}
+            background="blue.500"
+            cursor="pointer"
+            _hover={{ bg: 'blue.700' }}
+            onClick={() => navigate('/speed-read')}
+          >
+            <ChakraFlex flexDirection="column" alignItems="center" justifyContent="space-around" height="100%">
+              <Icon name="speed-reading-test" fontSize={{ base: '3xl', xl: '4xl' }} />
+              <ChakraHeading as="h2" textAlign="center" fontSize={{ base: 'sm', xl: 'md' }}>
+                Speed
+                <br />
+                Reading
+                <br />
+                Test
+              </ChakraHeading>
+            </ChakraFlex>
+          </BaseCard>
+          <BaseCard
+            w="100%"
+            h="100%"
+            minW={0}
+            minH={{ base: '90px', xl: 0 }}
+            cursor="pointer"
+            background="red.500"
+            gridColumn={{ base: 'span 2', md: 'auto', xl: 'span 2' }}
+            _hover={{ bg: 'red.800' }}
+            onClick={() => navigate('/diagnostics')}
+          >
+            <ChakraFlex
+              height="100%"
+              alignItems="center"
+              justifyContent={{ base: 'center', md: 'space-around', xl: 'center' }}
+              flexDirection={{ base: 'row', md: 'column', xl: 'row' }}
+              gap={3}
             >
-              <ChakraFlex flexDirection="column" alignItems="center" justifyContent="space-around" height="100%">
-                <Icon name="practice_skills" fontSize={{ lg: '4xl', xl: '5xl' }} />
-                <ChakraHeading as="h2" textAlign="center" fontSize={{ lg: 'md', xl: 'xl' }}>
-                  Practice
-                  <br />
-                  Skills
-                </ChakraHeading>
-              </ChakraFlex>
-            </BaseCard>
-            <BaseCard
-              marginLeft="sm"
-              background="blue.500"
-              minHeight={{ lg: 190, md: 140 }}
-              marginBottom={{ lg: 'lg', md: 'none' }}
-              cursor="pointer"
-              _hover={{ bg: 'blue.700' }}
-              onClick={() => navigate('/speed-read')}
-            >
-              <ChakraFlex flexDirection="column" alignItems="center" justifyContent="space-around" height="100%">
-                <Icon name="speed-reading-test" fontSize={{ lg: '4xl', xl: '5xl' }} />
-                <ChakraHeading as="h2" textAlign="center" fontSize={{ lg: 'md', xl: 'xl' }}>
-                  Speed
-                  <br />
-                  Reading
-                  <br />
-                  Test
-                </ChakraHeading>
-              </ChakraFlex>
-            </BaseCard>
-            <BaseCard
-              cursor="pointer"
-              background="red.500"
-              marginLeft={{ md: 'sm', lg: 'none' }}
-              minHeight={{ md: 140, lg: 'unset' }}
-              gridColumn={{ lg: 'span 2' }}
-              _hover={{ bg: 'red.800' }}
-              onClick={() => navigate('/diagnostics')}
-            >
-              <ChakraFlex
-                height="100%"
-                alignItems="center"
-                justifyContent={{ md: 'space-around', lg: 'unset' }}
-                flexDirection={{ md: 'column', lg: 'row' }}
-              >
-                <Icon mr={{ lg: '4', md: 0 }} name="diagnostic-test" fontSize={{ lg: '4xl', xl: '5xl' }} />
-                <ChakraHeading as="h2" textAlign={{ md: 'center', lg: 'unset' }} fontSize={{ lg: 'md', xl: 'xl' }}>
-                  Take
-                  <br />
-                  Diagnostic
-                  <br />
-                  Test
-                </ChakraHeading>
-              </ChakraFlex>
-            </BaseCard>
-          </ChakraGrid>
-        </ChakraFlex>
-        <Loading isLoading={feedQuery.isLoading} boxSize="xl" maxH="350px">
+              <Icon name="diagnostic-test" fontSize={{ base: '3xl', xl: '4xl' }} />
+              <ChakraHeading as="h2" textAlign={{ base: 'left', md: 'center', xl: 'left' }} fontSize={{ base: 'sm', xl: 'md' }}>
+                Take
+                <br />
+                Diagnostic
+                <br />
+                Test
+              </ChakraHeading>
+            </ChakraFlex>
+          </BaseCard>
+        </ChakraGrid>
+
+        <Loading isLoading={feedQuery.isLoading} boxSize="xl" minW={0} w="100%">
           <RecentActivities activities={feedQuery.data ?? []} />
         </Loading>
       </ChakraGrid>
-      <ChakraFlex flexDirection={{ lg: 'row', md: 'column' }}>
-        <BaseCard marginBottom={{ md: 'lg', lg: 'unset' }} marginRight={{ lg: 'lg', md: 'unset' }}>
+
+      <ChakraFlex flexDirection={{ base: 'column', xl: 'row' }} alignItems="stretch" gap={4} minW={0} w="100%">
+        <BaseCard minW={0} h="100%" alignSelf="stretch">
           <ActivitiesResume
             finishedDiagnostics={counters?.diagnostics}
             finishedSpeedReads={counters?.speedRead}
@@ -290,11 +295,17 @@ export const Home: FC = () => {
             finishedVideos={watchedVideosIds.length}
           />
         </BaseCard>
-        <ChakraFlex width="100%" flexDirection="column">
-          <BaseCard width="100%" height="100%" marginBottom="lg">
+        <ChakraFlex
+          width="100%"
+          minW={0}
+          flex="1"
+          flexDirection={{ base: 'row', xl: 'column' }}
+          gap={4}
+        >
+          <BaseCard width="100%" minW={0} flex="1" h="100%">
             <StudentSpeedReadingData wordSpeedStats={userStats?.wordSpeed} />
           </BaseCard>
-          <BaseCard width="100%" height="100%">
+          <BaseCard width="100%" minW={0} flex="1" h="100%">
             <StudentComprehensionData comprehensionStats={userStats?.comprehension} />
           </BaseCard>
         </ChakraFlex>

@@ -18,12 +18,14 @@ export const BaseCard: FC<BaseCardProps> = ({ title, alignText, children, ...pro
     {title && (
       <ChakraBox width="100%">
         <ChakraHeading
-          isTruncated
           color="ui.600"
           marginBottom="sm"
-          fontSize="md"
+          fontSize={{ base: 'sm', md: 'md' }}
           fontWeight="600"
           textAlign={alignText ?? 'start'}
+          whiteSpace="normal"
+          wordBreak="break-word"
+          lineHeight="short"
         >
           {title}
         </ChakraHeading>

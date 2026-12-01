@@ -1,4 +1,4 @@
-import React, { FC, useEffect, useState } from 'react';
+import React, { FC, useEffect } from 'react';
 
 import {
   Flex as ChakraFlex,
@@ -12,15 +12,19 @@ import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 
 import { FiltersFormProvider } from 'components/Pages/Owner/FiltersFormProvider';
-import { Icon } from 'components/common';
 import { OwnerContextProvider } from 'components/Pages/Owner';
 import { ownerReportsRoutes } from 'pages/ownerReports/routes';
-import { Header, Sidebar, SidebarRouteItem } from 'components/layout';
+import {
+  AppSidebar,
+  Header,
+  SidebarRouteItem,
+  useResponsiveNav
+} from 'components/layout';
 import { useLicenses } from 'lib/customHooks';
 
 export const ReportsLayout: FC = ({ children, ...props }) => {
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
   const { isOwner } = useLicenses();
+  const { isOpen, onToggle, onClose } = useResponsiveNav();
 
   const navigate = useNavigate();
 
@@ -34,55 +38,72 @@ export const ReportsLayout: FC = ({ children, ...props }) => {
   }, [isOwner]);
 
   return (
-    <ChakraFlex width="100%" height="100vh">
-      <Sidebar routes={routes} isCollapsed={isSidebarCollapsed} setCollapsed={setIsSidebarCollapsed} />
-      <ChakraFlex width="100%" height="100%" padding="xl" gridGap="xl" overflow="auto" flexDirection="column">
+    <ChakraFlex width="100%" maxW="100%" height="100vh" overflow="hidden">
+      <AppSidebar routes={routes} isOpen={isOpen} onClose={onClose} onToggle={onToggle} />
+      <ChakraFlex
+        flex="1"
+        minW={0}
+        maxW="100%"
+        height="100%"
+        padding={{ base: 4, md: 6, lg: 'xl' }}
+        gridGap={{ base: 4, lg: 'xl' }}
+        overflow="auto"
+        flexDirection="column"
+      >
         <Header />
-        <ChakraFlex minW="90%" maxW="100%" flexDir="column">
-          <ChakraTabs width="100%" variant="unstyled" my="md">
-            <ChakraFlex flexDirection={{ md: 'column', lg: 'row' }} justifyContent="space-between">
-              <ChakraFlex marginRight={{ lg: 'lg' }} marginBottom={{ sm: 'md' }} flex="1" alignItems="center">
-                <ChakraHeading marginRight="md" fontSize="3xl" fontWeight="bold" color="blue.500" whiteSpace="nowrap">
-                  Bara's Dashboard
-                </ChakraHeading>
-              </ChakraFlex>
-              <ChakraTabList
-                isTruncated
-                flex="2.5"
-                minHeight="68px"
-                overflow="hidden"
-                boxShadow="lg"
-                borderRadius="sm"
-                justifyContent="space-between"
-              >
-                {ownerReportsRoutes.map(({ path, label }) => {
-                  // Means it is a dynamic route
-                  if (path.includes(':')) return null;
+        <ChakraFlex w="100%" minW={0} maxW="100%" flexDir="column">
+            <ChakraTabs width="100%" variant="unstyled" my="md">
+              <ChakraFlex flexDirection={{ base: 'column', lg: 'row' }} justifyContent="space-between" gap={4}>
+                <ChakraFlex marginRight={{ lg: 'lg' }} marginBottom={{ base: 'md', lg: 0 }} flex="1" alignItems="center">
+                  <ChakraHeading
+                    marginRight="md"
+                    fontSize={{ base: '2xl', md: '3xl' }}
+                    fontWeight="bold"
+                    color="blue.500"
+                    whiteSpace="nowrap"
+                  >
+                    Bara's Dashboard
+                  </ChakraHeading>
+                </ChakraFlex>
+                <ChakraTabList
+                  isTruncated
+                  flex="2.5"
+                  minHeight="68px"
+                  overflowX="auto"
+                  overflowY="hidden"
+                  boxShadow="lg"
+                  borderRadius="sm"
+                  justifyContent="space-between"
+                >
+                  {ownerReportsRoutes.map(({ path, label }) => {
+                    // Means it is a dynamic route
+                    if (path.includes(':')) return null;
 
-                  return (
-                    <ChakraTab
-                      isTruncated
-                      width="100%"
-                      fontWeight="bold"
-                      key={path}
-                      _selected={{
-                        color: 'blue.500',
-                        background: 'rgba(5, 49, 74, 0.1)'
-                      }}
-                      onClick={() => navigate(path)}
-                    >
-                      <ChakraText isTruncated>{label}</ChakraText>
-                    </ChakraTab>
-                  );
-                })}
-              </ChakraTabList>
-            </ChakraFlex>
-          </ChakraTabs>
-          <FiltersFormProvider>
-            <OwnerContextProvider>
-              {React.Children.map(children, (child: any) => React.cloneElement(child, { ...props }))}
-            </OwnerContextProvider>
-          </FiltersFormProvider>
+                    return (
+                      <ChakraTab
+                        isTruncated
+                        width="100%"
+                        minW="fit-content"
+                        fontWeight="bold"
+                        key={path}
+                        _selected={{
+                          color: 'blue.500',
+                          background: 'rgba(5, 49, 74, 0.1)'
+                        }}
+                        onClick={() => navigate(path)}
+                      >
+                        <ChakraText isTruncated>{label}</ChakraText>
+                      </ChakraTab>
+                    );
+                  })}
+                </ChakraTabList>
+              </ChakraFlex>
+            </ChakraTabs>
+            <FiltersFormProvider>
+              <OwnerContextProvider>
+                {React.Children.map(children, (child: any) => React.cloneElement(child, { ...props }))}
+              </OwnerContextProvider>
+            </FiltersFormProvider>
         </ChakraFlex>
       </ChakraFlex>
     </ChakraFlex>

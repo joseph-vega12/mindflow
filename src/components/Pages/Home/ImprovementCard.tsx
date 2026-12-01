@@ -37,20 +37,21 @@ export const ImprovementCard: FC<ImprovementCardProps> = ({
   const isPositivePercentage = percentageValue >= 0;
 
   return (
-    <ChakraFlex width="100%" alignItems="center" gridGap="md" padding="lg" boxShadow="md" borderRadius="md" {...props}>
-      <Loading isLoading={isLoading} width="25%" textAlign="center">
-        <ChakraText whiteSpace="nowrap" fontSize="4xl" color={isPositivePercentage ? 'green.700' : 'red.700'}>
+    <ChakraFlex width="100%" minW={0} alignItems="center" gridGap="md" padding={{ base: 'md', lg: 'lg' }} boxShadow="md" borderRadius="md" {...props}>
+      <Loading isLoading={isLoading} minW={0} flexShrink={1} textAlign="center">
+        <ChakraText whiteSpace="nowrap" fontSize={{ base: '2xl', lg: '3xl', xl: '4xl' }} color={isPositivePercentage ? 'green.700' : 'red.700'}>
           {isDisabled ? '-' : `${percentageValue === 100 ? 0 : percentageValue}%`}
         </ChakraText>
       </Loading>
-      <ChakraFlex width="100%" flexDirection="column">
-        <ChakraText whiteSpace="nowrap" fontSize={{ lg: 'md', xl: 'lg' }} fontWeight="600">
+      <ChakraFlex width="100%" minW={0} flexDirection="column">
+        <ChakraText fontSize={{ base: 'sm', lg: 'md', xl: 'lg' }} fontWeight="600" whiteSpace="normal" wordBreak="break-word">
           {title}
         </ChakraText>
         <Loading width="100%" isLoading={isLoading}>
-          <ChakraFlex width="100%" display="flex" alignItems="center" gridGap="sm">
+          <ChakraFlex width="100%" minW={0} display="flex" alignItems="center" gridGap="sm">
             <ChakraProgress
               width="100%"
+              minW={0}
               height="14px"
               size="sm"
               colorScheme={isPositivePercentage ? 'green' : 'red'}

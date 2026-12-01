@@ -24,7 +24,7 @@ export const RecentActivities: FC<Props> = ({ activities }) => {
   };
 
   return (
-    <BaseCard width="100%" title="Recent Activities" height="100%" overflowY="auto">
+    <BaseCard width="100%" minW={0} title="Recent Activities" height="100%" overflowY="auto">
       {activities.map((activity) => (
         <ChakraFlex
           key={activity.id}
