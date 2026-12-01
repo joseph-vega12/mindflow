@@ -78,6 +78,7 @@ export const PublicSpeedReadHome: FC = () => {
   const [createdLead, setCreatedLead] = useState<LeadDocumentWithId | null>(null);
 
   const [reCaptchaVerificationToken, setReCaptchaVerificationToken] = useState('');
+  const isRecaptchaEnabled = process.env.NODE_ENV === 'production' && !!process.env.REACT_APP_RECAPTCHA_KEY;
   const [lead, setLead] = useState({
     name: '',
     email: '',
@@ -97,8 +98,10 @@ export const PublicSpeedReadHome: FC = () => {
   });
 
   const canStartTest = useMemo(() => {
-    // Add this back, temp fix in order to allow users to start the test without reCaptcha
-    // if (reCaptchaVerificationToken) {
+    if (isRecaptchaEnabled && !reCaptchaVerificationToken) {
+      return false;
+    }
+
     if (lead.programPreparation) {
       return !!(
         lead.email &&
@@ -107,13 +110,10 @@ export const PublicSpeedReadHome: FC = () => {
         lead.programTestDate &&
         lead.programTestType
       );
-    } else {
-      return !!(lead.email && lead.name);
     }
-    // }
 
-    // return false;
-  }, [lead]);
+    return !!(lead.email && lead.name);
+  }, [lead, isRecaptchaEnabled, reCaptchaVerificationToken]);
 
   const { error: invalidLead } = useMemo(() => leadSchema.validate(lead, {}), [lead]);
 
@@ -255,7 +255,7 @@ export const PublicSpeedReadHome: FC = () => {
   return (
     <ChakraFlex flexDirection="column" as="main">
       <BasePage background="white" spacing="md" position="relative" zIndex="1">
-        <GoogleReCaptcha onVerify={(token) => setReCaptchaVerificationToken(token)} />
+        {isRecaptchaEnabled && <GoogleReCaptcha onVerify={(token) => setReCaptchaVerificationToken(token)} />}
         <PageLoading isLoading={freeEssaysQuery.isLoading}>
           <BasePageTitle
             width="60%"
