@@ -71,16 +71,26 @@ export const LoginPage: FC<Props> = ({ }) => {
   return (
     <Flex
       minH="100vh"
-      minW="100vw"
+      w="100%"
       justifyContent="center"
       alignItems="center"
+      px={{ base: 4, sm: 6, md: 0 }}
+      py={{ base: 6, md: 0 }}
       bg="linear-gradient(to right, #2c3e50, #bdc3c7)"
       bgImage={imageUrl ? `url(${imageUrl})` : ''}
-      bgSize="100%"
+      bgSize="cover"
+      bgPos="center"
+      bgRepeat="no-repeat"
     >
-      <Box boxShadow="lg" borderRadius="lg" bgColor="white">
+      <Box
+        w="100%"
+        maxW={{ base: '100%', md: '32rem' }}
+        boxShadow="lg"
+        borderRadius="lg"
+        bgColor="white"
+      >
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Box py={16} px={10}>
+          <Box py={{ base: 8, md: 16 }} px={{ base: 5, md: 10 }}>
             <Box mb={4}>
               <Icon name="mind-flow-full-logo" height="50px" width="100%" />
             </Box>
@@ -90,17 +100,15 @@ export const LoginPage: FC<Props> = ({ }) => {
             </Heading>
 
             <Box>
-              <Box>
+              <Box mb={3}>
                 <FormLabel>Email</FormLabel>
-                <Input type="email" name="email" {...register("email")} />
+                <Input type="email" name="email" {...register('email')} />
               </Box>
 
               {mode === 'login' && (
-                <Box>
-                  <Box>
-                    <FormLabel>Password</FormLabel>
-                    <Input type="password" name="password" {...register("password")} />
-                  </Box>
+                <Box mb={1}>
+                  <FormLabel>Password</FormLabel>
+                  <Input type="password" name="password" {...register('password')} />
                 </Box>
               )}
 
@@ -134,13 +142,14 @@ export const LoginPage: FC<Props> = ({ }) => {
 
           <Flex
             py={4}
-            px={10}
+            px={{ base: 5, md: 10 }}
             borderTop="sm"
             borderColor="gray.300"
             borderBottomRadius="lg"
             bgColor="gray.100"
             justifyContent="space-between"
             alignItems="center"
+            gap={3}
           >
             {mode === 'login' && (
               <Text color="gray.600" fontSize="sm" cursor="pointer" onClick={() => setMode('resetPassword')}>
