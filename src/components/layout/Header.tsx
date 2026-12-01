@@ -111,7 +111,15 @@ export const Header: FC<HeaderProps> = ({ isPublic }) => {
         gap={4}
       >
         <ChakraFlex alignItems="flex-end" minW={0}>
-          <Icon marginRight="sm" name="mind-flow-full-logo" width="250px" maxW="100%" height="30px" />
+          <Icon
+            marginRight="sm"
+            name="mind-flow-full-logo"
+            width="250px"
+            maxW="100%"
+            height="30px"
+            cursor="pointer"
+            onClick={() => navigate('/')}
+          />
           <ChakraFlex>
             {socialMedias.map((social, idx) => (
               <Icon
@@ -163,6 +171,8 @@ export const Header: FC<HeaderProps> = ({ isPublic }) => {
           width={{ base: '96px', sm: '120px', md: '160px', lg: '200px', xl: '250px' }}
           maxW="100%"
           height={{ base: '22px', sm: '24px', lg: '30px' }}
+          cursor="pointer"
+          onClick={() => navigate('/')}
         />
         <ChakraFlex display={{ base: 'none', xl: 'flex' }}>
           {socialMedias.map((social, idx) => (
