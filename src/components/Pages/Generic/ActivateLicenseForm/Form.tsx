@@ -127,13 +127,27 @@ export const ActivateLicenseForm: FC<ActivateLicenseFormProps> = ({ isLoading, o
   };
 
   return (
-    <ChakraFlex flexDirection="column" boxShadow="lg" borderRadius="lg" bgColor="white">
-      <ChakraFlex alignItems="center" marginBottom="md" pt={12} px={10}>
-        <ChakraFlex marginRight="xl">
+    <ChakraFlex
+      w="100%"
+      maxW={{ base: '100%', md: '48rem', lg: '56rem' }}
+      flexDirection="column"
+      boxShadow="lg"
+      borderRadius="lg"
+      bgColor="white"
+    >
+      <ChakraFlex
+        alignItems={{ base: 'flex-start', md: 'center' }}
+        flexDirection={{ base: 'column', md: 'row' }}
+        marginBottom="md"
+        pt={{ base: 8, md: 12 }}
+        px={{ base: 5, md: 10 }}
+        gap={{ base: 3, md: 0 }}
+      >
+        <ChakraFlex marginRight={{ base: 0, md: 'xl' }} w={{ base: '100%', md: 'auto' }}>
           <Icon name="mind-flow-full-logo" height="40px" width="100%" />
         </ChakraFlex>
 
-        <ChakraHeading mb={3} fontSize="2xl">
+        <ChakraHeading mb={{ base: 0, md: 3 }} fontSize={{ base: 'xl', md: '2xl' }}>
           Welcome to MindFlow
         </ChakraHeading>
       </ChakraFlex>
@@ -144,34 +158,36 @@ export const ActivateLicenseForm: FC<ActivateLicenseFormProps> = ({ isLoading, o
         </ChakraFlex>
       ) : (
         <chakra.form onSubmit={handleSubmit(handleFormSubmit)}>
-          <ChakraFlex flexDirection="column" py={16} px={10}>
-            <ChakraSimpleGrid columns={2} marginBottom="md" gap="md">
+          <ChakraFlex flexDirection="column" py={{ base: 6, md: 16 }} px={{ base: 5, md: 10 }}>
+            {/* Same desktop groupings kept inline on mobile to shorten the form */}
+            <ChakraSimpleGrid columns={2} marginBottom="md" gap={{ base: 3, md: 'md' }}>
               <ChakraFlex flexDirection="column">
-                <ChakraFormLabel>Email</ChakraFormLabel>
-                <ChakraInput required type="email" name="email" {...register("email")} borderColor="gray.500" />
+                <ChakraFormLabel fontSize={{ base: 'sm', md: 'md' }}>Email</ChakraFormLabel>
+                <ChakraInput required type="email" name="email" size={{ base: 'sm', md: 'md' }} {...register("email")} borderColor="gray.500" />
               </ChakraFlex>
 
               <ChakraFlex flexDirection="column">
-                <ChakraFormLabel>Password</ChakraFormLabel>
-                <ChakraInput required type="password" name="password" {...register("password")} borderColor="gray.500" />
+                <ChakraFormLabel fontSize={{ base: 'sm', md: 'md' }}>Password</ChakraFormLabel>
+                <ChakraInput required type="password" name="password" size={{ base: 'sm', md: 'md' }} {...register("password")} borderColor="gray.500" />
               </ChakraFlex>
 
               <ChakraFlex flexDirection="column">
-                <ChakraFormLabel>First name</ChakraFormLabel>
-                <ChakraInput required type="firstName" name="firstName" {...register("firstName")} borderColor="gray.500" />
+                <ChakraFormLabel fontSize={{ base: 'sm', md: 'md' }}>First name</ChakraFormLabel>
+                <ChakraInput required type="firstName" name="firstName" size={{ base: 'sm', md: 'md' }} {...register("firstName")} borderColor="gray.500" />
               </ChakraFlex>
 
               <ChakraFlex flexDirection="column">
-                <ChakraFormLabel>Last name</ChakraFormLabel>
-                <ChakraInput required type="lastName" name="lastName" {...register("lastName")} borderColor="gray.500" />
+                <ChakraFormLabel fontSize={{ base: 'sm', md: 'md' }}>Last name</ChakraFormLabel>
+                <ChakraInput required type="lastName" name="lastName" size={{ base: 'sm', md: 'md' }} {...register("lastName")} borderColor="gray.500" />
               </ChakraFlex>
 
               <ChakraFlex flexDirection="column">
-                <ChakraFormLabel>Phone</ChakraFormLabel>
+                <ChakraFormLabel fontSize={{ base: 'sm', md: 'md' }}>Phone</ChakraFormLabel>
                 <ChakraInput
                   required
                   name="phone"
-                  height="40px"
+                  size={{ base: 'sm', md: 'md' }}
+                  height={{ base: '32px', md: '40px' }}
                   paddingX="md"
                   border="sm"
                   borderRadius="md"
@@ -188,22 +204,23 @@ export const ActivateLicenseForm: FC<ActivateLicenseFormProps> = ({ isLoading, o
               </ChakraFlex>
 
               <ChakraFlex flexDirection="column">
-                <ChakraFormLabel>School/Business</ChakraFormLabel>
-                <ChakraInput required name="schoolName" borderColor="gray.500" {...register("schoolName")} />
+                <ChakraFormLabel fontSize={{ base: 'sm', md: 'md' }}>School/Business</ChakraFormLabel>
+                <ChakraInput required name="schoolName" size={{ base: 'sm', md: 'md' }} borderColor="gray.500" {...register("schoolName")} />
               </ChakraFlex>
             </ChakraSimpleGrid>
 
-            <ChakraSimpleGrid columns={3} gap="md">
-              <ChakraFlex flexDirection="column">
-                <ChakraFormLabel>Exam date</ChakraFormLabel>
-                <ChakraInput required type="date" name="examDate" borderColor="gray.500" {...register("examDate")} />
+            <ChakraSimpleGrid columns={{ base: 2, md: 3 }} gap={{ base: 3, md: 'md' }}>
+              <ChakraFlex flexDirection="column" gridColumn={{ base: '1 / -1', md: 'auto' }}>
+                <ChakraFormLabel fontSize={{ base: 'sm', md: 'md' }}>Exam date</ChakraFormLabel>
+                <ChakraInput required type="date" name="examDate" size={{ base: 'sm', md: 'md' }} borderColor="gray.500" {...register("examDate")} />
               </ChakraFlex>
 
               <ChakraFlex flexDirection="column">
-                <ChakraFormLabel>Current level</ChakraFormLabel>
+                <ChakraFormLabel fontSize={{ base: 'sm', md: 'md' }}>Current level</ChakraFormLabel>
                 <ChakraSelect
                   required
                   type="currentLevel"
+                  size={{ base: 'sm', md: 'md' }}
                   borderColor="gray.500"
                   name="currentLevel"
                   defaultValue="college"
@@ -221,8 +238,8 @@ export const ActivateLicenseForm: FC<ActivateLicenseFormProps> = ({ isLoading, o
               </ChakraFlex>
 
               <ChakraFlex flexDirection="column">
-                <ChakraFormLabel>Test Type</ChakraFormLabel>
-                <ChakraSelect required name="testType" borderColor="gray.500" {...register("testType")} defaultValue="gmat">
+                <ChakraFormLabel fontSize={{ base: 'sm', md: 'md' }}>Test Type</ChakraFormLabel>
+                <ChakraSelect required name="testType" size={{ base: 'sm', md: 'md' }} borderColor="gray.500" {...register("testType")} defaultValue="gmat">
                   <option value="no_test">No test</option>
                   {testTypes.map((test) => (
                     <option key={test} value={test}>
@@ -233,24 +250,37 @@ export const ActivateLicenseForm: FC<ActivateLicenseFormProps> = ({ isLoading, o
               </ChakraFlex>
             </ChakraSimpleGrid>
 
-            <ChakraText whiteSpace="nowrap" marginRight="md" color="blue.500" pt="5">
+            <ChakraText
+              whiteSpace={{ base: 'normal', md: 'nowrap' }}
+              marginRight="md"
+              color="blue.500"
+              pt={{ base: 3, md: 5 }}
+              fontSize={{ base: 'sm', md: 'md' }}
+            >
               *If your current or future program of study is not included as a choice, contact MindFlow at <br />
               <b>business@mindflowspeedreading.com</b> and we’ll recommend a study track
             </ChakraText>
 
-            <ChakraFlex width="100%" alignItems="center" marginY="lg">
-              <ChakraText whiteSpace="nowrap" marginRight="md" color="blue.500">
+            <ChakraFlex
+              width="100%"
+              alignItems={{ base: 'flex-start', md: 'center' }}
+              flexDirection={{ base: 'column', md: 'row' }}
+              marginY={{ base: 4, md: 'lg' }}
+              gap={{ base: 2, md: 0 }}
+            >
+              <ChakraText whiteSpace={{ base: 'normal', md: 'nowrap' }} marginRight={{ base: 0, md: 'md' }} color="blue.500" fontSize={{ base: 'sm', md: 'md' }}>
                 Where did you hear about us?
               </ChakraText>
-              <ChakraFlex width="100%" height="1px" backgroundColor="gray.500" />
+              <ChakraFlex display={{ base: 'none', md: 'flex' }} width="100%" height="1px" backgroundColor="gray.500" />
             </ChakraFlex>
 
-            <ChakraSimpleGrid columns={2} gap="md">
+            <ChakraSimpleGrid columns={2} gap={{ base: 3, md: 'md' }}>
               <ChakraFlex flexDirection="column">
-                <ChakraFormLabel>Select an option </ChakraFormLabel>
+                <ChakraFormLabel fontSize={{ base: 'sm', md: 'md' }}>Select an option </ChakraFormLabel>
                 <ChakraSelect
                   required
                   name="whereDidYouHearAboutUs"
+                  size={{ base: 'sm', md: 'md' }}
                   borderColor="gray.500"
                   defaultValue="other"
                   {...register("whereDidYouHearAboutUs")}
@@ -268,10 +298,11 @@ export const ActivateLicenseForm: FC<ActivateLicenseFormProps> = ({ isLoading, o
 
               {WHERE_DID_YOU_HEAR_ABOUT_US_DESCRIPTIVE_OPTIONS.includes(formValues.whereDidYouHearAboutUs) && (
                 <ChakraFlex flexDirection="column">
-                  <ChakraFormLabel>Where/Who?</ChakraFormLabel>
+                  <ChakraFormLabel fontSize={{ base: 'sm', md: 'md' }}>Where/Who?</ChakraFormLabel>
                   <ChakraInput
                     name="whereDidYouHearAboutUsObservation"
                     required
+                    size={{ base: 'sm', md: 'md' }}
                     borderColor="gray.500"
                     {...register("whereDidYouHearAboutUsObservation")}
                   />
@@ -282,7 +313,7 @@ export const ActivateLicenseForm: FC<ActivateLicenseFormProps> = ({ isLoading, o
 
           <ChakraFlex
             py={4}
-            px={10}
+            px={{ base: 5, md: 10 }}
             borderTop="sm"
             borderColor="gray.300"
             borderBottomRadius="lg"

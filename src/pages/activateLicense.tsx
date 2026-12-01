@@ -80,12 +80,17 @@ export const ActivateLicense: FC = () => {
   return (
     <Flex
       minH="100vh"
-      minW="100vw"
+      w="100%"
       justifyContent="center"
       alignItems="center"
+      px={{ base: 4, sm: 6, md: 8 }}
+      pt={{ base: 8, md: 10, lg: 12 }}
+      pb={{ base: 8, md: 10, lg: 12 }}
       bg="linear-gradient(to right, #2c3e50, #bdc3c7)"
       bgImage={imageUrl ? `url(${imageUrl})` : ''}
-      bgSize="100%"
+      bgSize="cover"
+      bgPos="center"
+      bgRepeat="no-repeat"
     >
       <ActivateLicenseForm isLoading={isLoading} onSubmit={onSubmit} />
     </Flex>
