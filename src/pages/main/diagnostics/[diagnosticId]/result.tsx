@@ -106,24 +106,16 @@ export const DiagnosticResult: FC<{}> = () => {
     return text;
   }, [diagnosticQuery]);
   return (
-    <BasePage width="100%" spacing="sm">
-      <BasePageTitle
-        showGoBack
-        width="100%"
-        display="flex"
-        paddingBottom="md"
-        alignItems="baseline"
-        justifyContent="space-between"
-        title="Diagnostic Test"
-      ></BasePageTitle>
+    <BasePage width="100%" minW={0} maxW="100%" spacing="sm">
+      <BasePageTitle showGoBack width="100%" minW={0} paddingBottom="md" title="Diagnostic Test" />
       {diagnosticResultQuery.data && (
         <>
-          <Box display="flex" flexDir="column" alignItems="center">
-            <Heading textStyle="title-with-border-bottom" mb={4}>
+          <Box display="flex" flexDir="column" alignItems="center" w="100%" minW={0} px={{ base: 1, md: 0 }}>
+            <Heading textStyle="title-with-border-bottom" mb={4} fontSize={{ base: 'lg', md: 'xl' }}>
               Results
             </Heading>
 
-            <Heading fontSize="xl">Your Score</Heading>
+            <Heading fontSize={{ base: 'md', md: 'xl' }}>Your Score</Heading>
 
             <Box my={4}>
               <CircularProgress
@@ -146,8 +138,8 @@ export const DiagnosticResult: FC<{}> = () => {
               />
             </Text>
 
-            <Box my={4}>
-              <Text as="span" pl={1} color="black" fontWeight="400">
+            <Box my={4} maxW="100%" minW={0} px={{ base: 2, md: 0 }}>
+              <Text as="span" pl={1} color="black" fontWeight="400" wordBreak="break-word">
                 {diagnosticQuery.data?.name}
               </Text>
               <InfoDescription
@@ -165,7 +157,7 @@ export const DiagnosticResult: FC<{}> = () => {
             </Box>
           </Box>
           <Divider my={4} />
-          <Box width={{ lg: '70%', md: '100%' }} mx="auto">
+          <Box width={{ base: '100%', md: '100%', lg: '70%' }} maxW="100%" minW={0} mx="auto">
             <Box>
               <Accordion allowToggle bg="blue.100">
                 <AccordionItem>

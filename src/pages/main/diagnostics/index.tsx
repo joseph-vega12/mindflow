@@ -1,6 +1,6 @@
 import React, { FC, useMemo, useState } from 'react';
 
-import { Box, SimpleGrid } from '@chakra-ui/react';
+import { Box, Flex, SimpleGrid, Tab, TabList, TabPanel, TabPanels, Tabs } from '@chakra-ui/react';
 import { find, get, map } from 'lodash';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
@@ -24,7 +24,7 @@ import { useAuthContext, useFirebaseContext } from 'lib/firebase';
 import { collection, query, where, orderBy, getDocs, addDoc } from 'firebase/firestore';
 import { db } from 'lib/firebase/firebaseInit';
 
-export const Diagnostics: FC = ({ }) => {
+export const Diagnostics: FC = ({}) => {
   const { user, refetchUserDetails } = useAuthContext();
   const navigate = useNavigate();
   const testType = user?.userDetails?.testType;
@@ -58,7 +58,7 @@ export const Diagnostics: FC = ({ }) => {
         orderBy('order', 'asc')
       );
 
-      const diagnosticDocs = await getDocs(diagnosticsQuery)
+      const diagnosticDocs = await getDocs(diagnosticsQuery);
 
       return diagnosticDocs.docs.map((doc) => doc.data() as ResumedDiagnosticDocumentWithId);
     },
@@ -72,22 +72,21 @@ export const Diagnostics: FC = ({ }) => {
   const diagnosticResultsQuery = useQuery(
     ['diagnosticResults', testType],
     async () => {
-      const diagnosticResultsQuery =
-        query(
-          collection(db, 'diagnosticResults')
-            .withConverter<DiagnosticResultDocumentWithId>({
-              fromFirestore: (doc) => {
-                return {
-                  id: doc.id,
-                  ...(doc.data() as DiagnosticResult)
-                };
-              },
-              toFirestore: (doc: DiagnosticResultDocumentWithId) => doc
-            }), where('category', '==', testType),
-          where('userId', '==', user?.uid)
-        )
+      const diagnosticResultsQuery = query(
+        collection(db, 'diagnosticResults').withConverter<DiagnosticResultDocumentWithId>({
+          fromFirestore: (doc) => {
+            return {
+              id: doc.id,
+              ...(doc.data() as DiagnosticResult)
+            };
+          },
+          toFirestore: (doc: DiagnosticResultDocumentWithId) => doc
+        }),
+        where('category', '==', testType),
+        where('userId', '==', user?.uid)
+      );
 
-      const diagnosticResultDocs = await getDocs(diagnosticResultsQuery)
+      const diagnosticResultDocs = await getDocs(diagnosticResultsQuery);
       return diagnosticResultDocs.docs.map((doc) => doc.data());
     },
     {
@@ -106,26 +105,25 @@ export const Diagnostics: FC = ({ }) => {
   const additionalDiagnosticsQuery = useQuery(
     ['Additional Diagnostics', AdditionalDiagnostics[testType]],
     async () => {
-      const diagnosticsQuery =
-        query(
-          collection(db, 'diagnostics')
-            .withConverter<ResumedDiagnosticDocumentWithId>({
-              fromFirestore: (doc) => {
-                const diagnostic = doc.data();
+      const diagnosticsQuery = query(
+        collection(db, 'diagnostics').withConverter<ResumedDiagnosticDocumentWithId>({
+          fromFirestore: (doc) => {
+            const diagnostic = doc.data();
 
-                return {
-                  id: doc.id,
-                  name: get(diagnostic, 'name'),
-                  category: get(diagnostic, 'category'),
-                  order: get(diagnostic, 'order')
-                };
-              },
-              toFirestore: (doc: ResumedDiagnosticDocumentWithId) => doc
-            }), where('category', '==', AdditionalDiagnostics[testType]),
-          orderBy('order', 'asc')
-        )
+            return {
+              id: doc.id,
+              name: get(diagnostic, 'name'),
+              category: get(diagnostic, 'category'),
+              order: get(diagnostic, 'order')
+            };
+          },
+          toFirestore: (doc: ResumedDiagnosticDocumentWithId) => doc
+        }),
+        where('category', '==', AdditionalDiagnostics[testType]),
+        orderBy('order', 'asc')
+      );
 
-      const diagnosticDocs = await getDocs(diagnosticsQuery)
+      const diagnosticDocs = await getDocs(diagnosticsQuery);
       return diagnosticDocs.docs.map((doc) => doc.data() as ResumedDiagnosticDocumentWithId);
     },
     {
@@ -138,22 +136,21 @@ export const Diagnostics: FC = ({ }) => {
   const additionalDiagnosticsResultsQuery = useQuery(
     ['Additional Diagnostics Results', AdditionalDiagnostics[testType]],
     async () => {
-      const diagnosticResultsQuery =
-        query(
-          collection(db, 'diagnosticResults')
-            .withConverter<DiagnosticResultDocumentWithId>({
-              fromFirestore: (doc) => {
-                return {
-                  id: doc.id,
-                  ...(doc.data() as DiagnosticResult)
-                };
-              },
-              toFirestore: (doc: DiagnosticResultDocumentWithId) => doc
-            }), where('category', '==', AdditionalDiagnostics[testType]),
-          where('userId', '==', user?.uid)
-        )
+      const diagnosticResultsQuery = query(
+        collection(db, 'diagnosticResults').withConverter<DiagnosticResultDocumentWithId>({
+          fromFirestore: (doc) => {
+            return {
+              id: doc.id,
+              ...(doc.data() as DiagnosticResult)
+            };
+          },
+          toFirestore: (doc: DiagnosticResultDocumentWithId) => doc
+        }),
+        where('category', '==', AdditionalDiagnostics[testType]),
+        where('userId', '==', user?.uid)
+      );
 
-      const diagnosticResultDocs = await getDocs(diagnosticResultsQuery)
+      const diagnosticResultDocs = await getDocs(diagnosticResultsQuery);
       return diagnosticResultDocs.docs.map((doc) => doc.data());
     },
     {
@@ -207,9 +204,6 @@ export const Diagnostics: FC = ({ }) => {
   );
 
   const diagnosticResultsList = useMemo(() => {
-    // if (diagnosticResultsQuery.data?.length >= 4) {
-    //   toast.success('Congratulations! You have unlocked the bonus tests');
-    // }
     if (diagnosticsQuery.isLoading || diagnosticsQuery.isLoading) {
       return [];
     }
@@ -254,33 +248,68 @@ export const Diagnostics: FC = ({ }) => {
     setModalOpen(true);
   };
 
+  const hasBonusTests = (diagnosticResultsQuery.data?.length ?? 0) >= 4;
+
+  const diagnosticsCards = (
+    <Flex direction="column" gap={4} w="100%" minW={0}>
+      {diagnosticResultsList?.map(({ diagnostic, result }) => (
+        <DiagnosticCard
+          result={result}
+          key={diagnostic.id}
+          requirements={getDiagnosticRequirements(diagnostic)}
+          diagnostic={diagnostic}
+          disabled={allowedDiagnosticKey !== diagnostic.id}
+          onGoToDiagnostic={(diagnostic) => handleSelectedDiagnostic(diagnostic)}
+        />
+      ))}
+    </Flex>
+  );
+
+  const bonusCards = (
+    <Flex direction="column" gap={4} w="100%" minW={0}>
+      {additionalDiagnosticResultsList?.map(({ diagnostic, result }) => (
+        <AdditionalDiagnosticsCard
+          result={result}
+          key={diagnostic.id}
+          diagnostic={diagnostic}
+          disabled={allowedAdditionalDiagnosticKey !== diagnostic.id}
+          onGoToDiagnostic={(diagnostic) => handleSelectedDiagnostic(diagnostic)}
+        />
+      ))}
+    </Flex>
+  );
+
   return (
-    <BasePage spacing="md" width="100%" height="100%">
-      <Box>
-        <BasePageTitle title="Diagnostics Tests" paddingBottom="md" />
-        <SimpleGrid
-          spacing={{ lg: 10, md: 6 }}
-          columns={{
-            lg: 2,
-            xl: diagnosticsQuery.data?.length ?? 0
-          }}
-        >
-          {diagnosticResultsList?.map(({ diagnostic, result }) => (
-            <DiagnosticCard
-              result={result}
-              key={diagnostic.id}
-              requirements={getDiagnosticRequirements(diagnostic)}
-              diagnostic={diagnostic}
-              disabled={allowedDiagnosticKey !== diagnostic.id}
-              onGoToDiagnostic={(diagnostic) => handleSelectedDiagnostic(diagnostic)}
-            />
-          ))}
-        </SimpleGrid>
-        <DiagnosticConfirmationModal {...modalProps} />
+    <BasePage spacing="md" width="100%" minW={0} maxW="100%" height="100%">
+      {/* Mobile: section tabs with full card lists */}
+      <Box display={{ base: 'block', lg: 'none' }} w="100%" minW={0}>
+        {hasBonusTests ? (
+          <Tabs w="100%" minW={0} isFitted variant="enclosed" colorScheme="blue">
+            <TabList mb={4}>
+              <Tab fontSize="sm">Diagnostics Tests</Tab>
+              <Tab fontSize="sm">Bonus Tests</Tab>
+            </TabList>
+            <TabPanels>
+              <TabPanel px={0} minW={0}>
+                {diagnosticsCards}
+              </TabPanel>
+              <TabPanel px={0} minW={0}>
+                {bonusCards}
+              </TabPanel>
+            </TabPanels>
+          </Tabs>
+        ) : (
+          <>
+            <BasePageTitle title="Diagnostics Tests" paddingBottom="md" />
+            {diagnosticsCards}
+          </>
+        )}
       </Box>
-      {diagnosticResultsQuery.data?.length >= 4 ? (
-        <Box mt="6">
-          <BasePageTitle title="Bonus Tests" paddingBottom="md" />
+
+      {/* Desktop: original stacked sections + grids */}
+      <Box display={{ base: 'none', lg: 'block' }} w="100%" minW={0}>
+        <Box>
+          <BasePageTitle title="Diagnostics Tests" paddingBottom="md" />
           <SimpleGrid
             spacing={{ lg: 10, md: 6 }}
             columns={{
@@ -288,19 +317,43 @@ export const Diagnostics: FC = ({ }) => {
               xl: diagnosticsQuery.data?.length ?? 0
             }}
           >
-            {additionalDiagnosticResultsList?.map(({ diagnostic, result }) => (
-              <AdditionalDiagnosticsCard
+            {diagnosticResultsList?.map(({ diagnostic, result }) => (
+              <DiagnosticCard
                 result={result}
-                key={diagnostic.id}
+                key={`desktop-${diagnostic.id}`}
+                requirements={getDiagnosticRequirements(diagnostic)}
                 diagnostic={diagnostic}
-                disabled={allowedAdditionalDiagnosticKey !== diagnostic.id}
+                disabled={allowedDiagnosticKey !== diagnostic.id}
                 onGoToDiagnostic={(diagnostic) => handleSelectedDiagnostic(diagnostic)}
               />
             ))}
           </SimpleGrid>
-          <DiagnosticConfirmationModal {...modalProps} />
         </Box>
-      ) : null}
+        {hasBonusTests ? (
+          <Box mt="6">
+            <BasePageTitle title="Bonus Tests" paddingBottom="md" />
+            <SimpleGrid
+              spacing={{ lg: 10, md: 6 }}
+              columns={{
+                lg: 2,
+                xl: additionalDiagnosticsQuery.data?.length ?? 0
+              }}
+            >
+              {additionalDiagnosticResultsList?.map(({ diagnostic, result }) => (
+                <AdditionalDiagnosticsCard
+                  result={result}
+                  key={`desktop-bonus-${diagnostic.id}`}
+                  diagnostic={diagnostic}
+                  disabled={allowedAdditionalDiagnosticKey !== diagnostic.id}
+                  onGoToDiagnostic={(diagnostic) => handleSelectedDiagnostic(diagnostic)}
+                />
+              ))}
+            </SimpleGrid>
+          </Box>
+        ) : null}
+      </Box>
+
+      <DiagnosticConfirmationModal {...modalProps} />
     </BasePage>
   );
 };

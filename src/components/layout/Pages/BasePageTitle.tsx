@@ -22,8 +22,11 @@ export const BasePageTitle: FC<Props> = ({ children, title, redirectRoute, showG
     navigate(-1);
   };
 
-  const showDiagnosticBack =
+  // Legacy titles always showed a back control; showGoBack is mobile-only for other pages.
+  // Combine so we never render two icons on mobile when both apply (e.g. Diagnostic Test result).
+  const showLegacyBack =
     (title === 'Speed Assessment' || title === 'Diagnostic Test') && !started;
+  const showBack = !!showGoBack || showLegacyBack;
 
   return (
     <Box mb={{ base: 3, md: 5 }} w="100%" minW={0}>
@@ -38,20 +41,20 @@ export const BasePageTitle: FC<Props> = ({ children, title, redirectRoute, showG
         <Box {...rest} minW={0} maxW="100%" w="100%" flex="1 1 auto">
           <Flex alignItems="center" justifyContent="space-between" gap={2} minW={0} w="100%">
             <Flex alignItems="center" minW={0} flex="1 1 auto" overflow="hidden">
-              {showDiagnosticBack && (
-                <Icon
-                  name="circle_go_back"
-                  cursor="pointer"
-                  onClick={handleGoBack}
-                  color="gray.500"
-                  size="20px"
+              {showBack && (
+                <Box
+                  display={showLegacyBack ? 'inline-flex' : { base: 'inline-flex', lg: 'none' }}
                   mr={2}
                   flexShrink={0}
-                />
-              )}
-              {showGoBack && (
-                <Box display={{ base: 'inline-flex', lg: 'none' }} mr={2} flexShrink={0} alignItems="center">
-                  <Icon name="circle_go_back" cursor="pointer" onClick={handleGoBack} color="gray.500" size="20px" />
+                  alignItems="center"
+                >
+                  <Icon
+                    name="circle_go_back"
+                    cursor="pointer"
+                    onClick={handleGoBack}
+                    color="gray.500"
+                    size="20px"
+                  />
                 </Box>
               )}
               <Heading

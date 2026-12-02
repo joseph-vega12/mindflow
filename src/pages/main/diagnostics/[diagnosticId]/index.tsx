@@ -1,6 +1,6 @@
 import React, { FC, useEffect, useState } from 'react';
 
-import { Box, Flex } from '@chakra-ui/react';
+import { Box, Flex, Tab, TabList, TabPanel, TabPanels, Tabs, useBreakpointValue } from '@chakra-ui/react';
 import { toast } from 'react-toastify';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from 'react-query';
@@ -265,39 +265,65 @@ export const DiagnosticTest: FC<Props> = () => {
     }
   };
 
-  return (
-    <BasePage spacing="md">
-      <Loading width="100%" height="100%" flexDirection="column" isLoading={diagnosticQuery.isLoading || timeIsOver}>
-        <BasePageTitle d="flex" width="100%" title={diagnosticQuery.data?.name ?? ''}>
-          <Box d="flex" justifyContent="flex-end" flexGrow={1}>
-            <Timer time={time} />
-          </Box>
-        </BasePageTitle>
-        <Flex justifyContent="space-between">
-          <Box width={['100%', '45%']} mb={1}>
-            <HtmlRender
-              html={`
+  const isMobileLayout = useBreakpointValue({ base: true, md: false }) ?? true;
+
+  const essayHtml = `
               <style>
                 .htmlRender {
                   text-indent: 1em;
+                  word-break: break-word;
+                  overflow-wrap: anywhere;
                 }
               </style>
               <div class='htmlRender'>
-                ${diagnosticQuery.data?.text.replace(/<strong>[\s\S]*?<\/strong>/g, '')}
+                ${diagnosticQuery.data?.text?.replace(/<strong>[\s\S]*?<\/strong>/g, '') ?? ''}
               </div>
-            `}
-            />
-          </Box>
-          <Box width={['100%', '45%']}>
-            <DiagnosticForm
-              time={time}
-              diagnostic={diagnosticQuery.data}
-              onFinish={handleSaveAndFinish}
-              onSaveQuestion={handleSaveQuestion}
-              onTimeIsOver={handleTimeIsOver}
-            />
-          </Box>
-        </Flex>
+            `;
+
+  const questionsPanel = (
+    <DiagnosticForm
+      time={time}
+      diagnostic={diagnosticQuery.data}
+      onFinish={handleSaveAndFinish}
+      onSaveQuestion={handleSaveQuestion}
+      onTimeIsOver={handleTimeIsOver}
+    />
+  );
+
+  return (
+    <BasePage spacing="md" width="100%" minW={0} maxW="100%">
+      <Loading width="100%" height="100%" flexDirection="column" isLoading={diagnosticQuery.isLoading || timeIsOver}>
+        <BasePageTitle showGoBack width="100%" minW={0} paddingBottom="md" title={diagnosticQuery.data?.name ?? ''}>
+          <Timer time={time} px={0} />
+        </BasePageTitle>
+
+        {isMobileLayout ? (
+          <Tabs w="100%" minW={0} isFitted variant="enclosed" colorScheme="blue">
+            <TabList mb={3}>
+              <Tab fontSize="sm">Reading</Tab>
+              <Tab fontSize="sm">Questions</Tab>
+            </TabList>
+            <TabPanels>
+              <TabPanel px={0} minW={0}>
+                <Box maxH="65vh" overflowY="auto" minW={0}>
+                  <HtmlRender html={essayHtml} />
+                </Box>
+              </TabPanel>
+              <TabPanel px={0} minW={0}>
+                {questionsPanel}
+              </TabPanel>
+            </TabPanels>
+          </Tabs>
+        ) : (
+          <Flex justifyContent="space-between" gap={4} w="100%" minW={0}>
+            <Box width="45%" mb={1} minW={0} maxH="70vh" overflowY="auto">
+              <HtmlRender html={essayHtml} />
+            </Box>
+            <Box width="45%" minW={0}>
+              {questionsPanel}
+            </Box>
+          </Flex>
+        )}
       </Loading>
     </BasePage>
   );

@@ -44,11 +44,22 @@ export const DiagnosticConfirmationModal: FC<Props> = ({ title, isOpen, onClose,
             to complete this exercise.
           </Text>
         </ModalBody>
-        <ModalFooter borderTop="sm" borderTopColor="gray.300">
-          <Button borderRadius="sm" marginRight="sm" colorScheme="gray" onClick={() => onClose()}>
+        <ModalFooter
+          borderTop="sm"
+          borderTopColor="gray.300"
+          flexDirection={{ base: 'column-reverse', sm: 'row' }}
+          gap={{ base: 2, sm: 0 }}
+        >
+          <Button
+            borderRadius="sm"
+            marginRight={{ base: 0, sm: 'sm' }}
+            colorScheme="gray"
+            w={{ base: '100%', sm: 'auto' }}
+            onClick={() => onClose()}
+          >
             Cancel
           </Button>
-          <Button borderRadius="sm" colorScheme="blue" onClick={onConfirmation}>
+          <Button borderRadius="sm" colorScheme="blue" w={{ base: '100%', sm: 'auto' }} onClick={onConfirmation}>
             Proceed to Test
           </Button>
         </ModalFooter>

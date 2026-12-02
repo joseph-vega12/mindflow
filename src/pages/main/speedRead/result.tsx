@@ -119,7 +119,7 @@ export const SpeedReadResult: FC<{}> = () => {
                 <CircularProgressLabel max={3}>{totalOfCorrectQuestion ?? 0}</CircularProgressLabel>
               </CircularProgress>
             </Box>
-            <Box my={4} w="100%" minW={0} maxW="100%">
+            <Box my={4} maxW="100%" minW={0} px={{ base: 2, md: 0 }}>
               <Text as="span" pl={1} color="black" fontWeight="400" wordBreak="break-word">
                 {essayQuery.data?.name}
               </Text>
