@@ -15,7 +15,15 @@ module.exports = merge(commonConfig, {
     liveReload: true,
     open: true,
     port: 3000,
-    historyApiFallback: true
+    historyApiFallback: true,
+    client: {
+      overlay: {
+        errors: true,
+        warnings: false,
+        // Ignore runtime overlays locally (cross-origin "Script error." from third-party scripts).
+        runtimeErrors: false
+      }
+    }
   },
   plugins: [
     new webpack.DefinePlugin({
