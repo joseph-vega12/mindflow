@@ -109,20 +109,47 @@ export const Faq: FC<{}> = () => {
   ];
 
   return (
-    <BasePage spacing="md">
-      <BasePageTitle title="FAQ" paddingX="lg" paddingBottom="lg" />
-      <Box w="100%" px="md">
-        <Accordion allowMultiple={true} allowToggle={true}>
+    <BasePage spacing="md" width="100%" minW={0} maxW="100%">
+      <BasePageTitle
+        title="FAQ"
+        paddingX={{ base: 0, md: 'lg' }}
+        paddingBottom={{ base: 'md', md: 'lg' }}
+      />
+      <Box w="100%" minW={0} maxW="100%" px={{ base: 0, md: 'md' }}>
+        <Accordion allowMultiple={true} allowToggle={true} w="100%" minW={0}>
           {faqQuestions.map((question, index) => {
             return (
-              <AccordionItem key={index}>
-                <AccordionButton>
-                  <Box flex="1" textAlign="left" fontWeight="bold" fontSize="lg">
+              <AccordionItem key={index} borderColor="gray.200">
+                <AccordionButton
+                  px={{ base: 2, md: 4 }}
+                  py={{ base: 3, md: 4 }}
+                  alignItems="flex-start"
+                  minW={0}
+                >
+                  <Box
+                    flex="1"
+                    textAlign="left"
+                    fontWeight="bold"
+                    fontSize={{ base: 'md', md: 'lg' }}
+                    lineHeight="short"
+                    wordBreak="break-word"
+                    pr={2}
+                    minW={0}
+                  >
                     {question.title}
                   </Box>
-                  <AccordionIcon />
+                  <AccordionIcon flexShrink={0} mt={{ base: 0.5, md: 1 }} />
                 </AccordionButton>
-                <AccordionPanel pb={4}>{question.text}</AccordionPanel>
+                <AccordionPanel
+                  pb={4}
+                  px={{ base: 2, md: 4 }}
+                  fontSize="md"
+                  lineHeight="tall"
+                  color="gray.700"
+                  wordBreak="break-word"
+                >
+                  {question.text}
+                </AccordionPanel>
               </AccordionItem>
             );
           })}

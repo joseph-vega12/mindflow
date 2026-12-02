@@ -1,4 +1,4 @@
-import { Box, Flex, Text } from '@chakra-ui/react';
+import { Flex, Text } from '@chakra-ui/react';
 import { useNavigate } from 'react-router-dom';
 import React from 'react';
 
@@ -18,34 +18,44 @@ export const VideosList = ({ videos, watchedVideos, currentVideo, refetch }) => 
     const isWatched = watched[mediaid];
     const isCurrentVideo = currentVideo === mediaid;
     return (
-      <Flex direction="column" onClick={() => navigate(`/training/${mediaid}`)} key={mediaid}>
-        <Box
-          d="flex"
-          alignItems="center"
-          py={3}
-          pr={4}
-          _hover={{ bg: 'blue.100' }}
-          borderBottomWidth={1}
-          borderBottomColor="gray.500"
-          bg={isCurrentVideo ? 'gray.100' : ''}
-          borderBottomStyle="solid"
-          cursor="pointer"
+      <Flex
+        key={mediaid}
+        direction="row"
+        alignItems="center"
+        py={3}
+        px={{ base: 1, md: 2 }}
+        pr={{ base: 2, md: 4 }}
+        gap={{ base: 2, md: 3 }}
+        minW={0}
+        w="100%"
+        onClick={() => navigate(`/training/${mediaid}`)}
+        _hover={{ bg: 'blue.100' }}
+        borderBottomWidth={1}
+        borderBottomColor="gray.500"
+        bg={isCurrentVideo ? 'gray.100' : ''}
+        borderBottomStyle="solid"
+        cursor="pointer"
+      >
+        <Icon
+          name="play-circle"
+          size="lg"
+          flexShrink={0}
+          color={isWatched ? 'green.500' : 'blue.500'}
+        />
+        <Text
+          flex="1"
+          minW={0}
+          mb={0}
+          fontSize={{ base: 'sm', md: 'md' }}
+          lineHeight="short"
+          color={isCurrentVideo ? 'gray.500' : 'gray.600'}
+          noOfLines={2}
         >
-          <Icon ml={2} name="play-circle" size="lg" color={isWatched ? 'green.500' : 'blue.500'} />
-          <Text
-            flexGrow={1}
-            mb={0}
-            ml={6}
-            pl={1}
-            fontSize={['sm', 'md']}
-            color={isCurrentVideo ? 'gray.500' : 'gray.600'}
-          >
-            {title}
-          </Text>
-          <Text mb={0} ml={5} fontSize={['sm', 'md']} color="gray.600">
-            {time}
-          </Text>
-        </Box>
+          {title}
+        </Text>
+        <Text mb={0} flexShrink={0} fontSize={{ base: 'sm', md: 'md' }} color="gray.600" whiteSpace="nowrap">
+          {time}
+        </Text>
       </Flex>
     );
   });
