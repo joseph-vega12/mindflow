@@ -80,16 +80,17 @@ export const MainLayout: FC = ({ children, ...props }) => {
           height="100%"
           flex="1"
           minW={0}
+          width="100%"
           flexDirection="column"
-          padding={{ base: 4, md: 6, lg: 'xl' }}
-          paddingBottom={{ base: `calc(${MOBILE_BOTTOM_NAV_HEIGHT} + 1rem)`, md: `calc(${MOBILE_BOTTOM_NAV_HEIGHT} + 1.5rem)`, lg: 'xl' }}
-          overflowY="auto"
-          overflowX="auto"
+          paddingX={{ base: 3, sm: 4, md: 5, lg: 'xl' }}
+          paddingTop={{ base: 3, md: 4, lg: 'xl' }}
+          paddingBottom={{ base: `calc(${MOBILE_BOTTOM_NAV_HEIGHT} + 1.5rem)`, lg: 'xl' }}
+          overflow="auto"
         >
           <BineauralBeatsProvider>
             <Header />
           </BineauralBeatsProvider>
-          <ChakraFlex margin={{ base: '12px 0', md: '24px 0', lg: '40px auto' }} w="100%" minW={0}>
+          <ChakraFlex margin={{ base: '12px 0', md: 'none', lg: '40px auto 40px' }} minW={{ base: 0, md: '90%' }} maxW="100%" w="100%">
             {React.Children.map(children, (child: any) => React.cloneElement(child, { ...props }))}
           </ChakraFlex>
         </ChakraFlex>

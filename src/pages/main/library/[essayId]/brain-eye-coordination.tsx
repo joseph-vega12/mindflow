@@ -115,16 +115,8 @@ export const BrainEyeCoordinationTest: FC<{}> = () => {
   };
 
   return (
-    <BasePage spacing="md" width="100%">
-      <BasePageTitle
-        showGoBack
-        width="100%"
-        display="flex"
-        paddingBottom="md"
-        alignItems="baseline"
-        justifyContent="space-between"
-        title="Brain-Eye Coordination"
-      >
+    <BasePage spacing="md" width="100%" minW={0} maxW="100%">
+      <BasePageTitle showGoBack width="100%" minW={0} paddingBottom="md" title="Brain-Eye Coordination">
         <Timer time={time} px={0} />
       </BasePageTitle>
       {!started && <BrainEyeTestSettings essay={essay} isLoading={isLoading} onStart={onStartTest} />}

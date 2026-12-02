@@ -6,7 +6,8 @@ import {
   Icon as ChakraIcon,
   Input as ChakraInput,
   InputGroup as ChakraInputGroup,
-  InputRightElement as ChakraInputRightElement
+  InputRightElement as ChakraInputRightElement,
+  SimpleGrid
 } from '@chakra-ui/react';
 import { useQuery } from 'react-query';
 
@@ -33,19 +34,18 @@ export const Library: FC = () => {
   const { data: rawEssays, isFetching } = useQuery(
     ['library', 'essays', userDifficultLevel],
     async () => {
-      const essayRef = collection(db, 'essays')
-        .withConverter<EssayDocumentWithId>({
-          fromFirestore: (doc) => {
-            return {
-              id: doc.id,
-              ...(doc.data() as Essay)
-            };
-          },
-          toFirestore: (doc: EssayDocumentWithId) => doc
-        })
+      const essayRef = collection(db, 'essays').withConverter<EssayDocumentWithId>({
+        fromFirestore: (doc) => {
+          return {
+            id: doc.id,
+            ...(doc.data() as Essay)
+          };
+        },
+        toFirestore: (doc: EssayDocumentWithId) => doc
+      });
 
-      const essayQuery = query(essayRef, where('category', '==', userDifficultLevel))
-      const essaySnap = await getDocs(essayQuery)
+      const essayQuery = query(essayRef, where('category', '==', userDifficultLevel));
+      const essaySnap = await getDocs(essayQuery);
 
       return essaySnap.docs.map((doc) => doc.data());
     },
@@ -87,30 +87,42 @@ export const Library: FC = () => {
   const brainEyeResultsQuantity = useTestResultList(['brain-eye-coordination']).length;
 
   return (
-    <BasePage spacing="md">
-      <BasePageTitle title="Practice Exercises" paddingX="lg" paddingBottom="lg" />
-      <ChakraFlex height="100%" flexDirection="column">
-        <ChakraFlex marginBottom="md" justifyContent="space-between" alignItems="center">
-          <Indicator marginRight="md" color="blue.500" label="Practice Completed" value={practiceResultsQuantity} />
+    <BasePage spacing="md" minW={0} maxW="100%" overflow="hidden">
+      <BasePageTitle title="Practice Exercises" paddingBottom="lg" />
+      <ChakraFlex height="100%" minW={0} w="100%" flexDirection="column" gap={4}>
+        <SimpleGrid columns={{ base: 1, sm: 3 }} gap={{ base: 3, md: 4 }} minW={0} w="100%">
+          <Indicator color="blue.500" label="Practice Completed" value={practiceResultsQuantity} minW={0} />
           <Indicator
-            marginRight="md"
             color="blue.500"
             label="Brain-Eye Coordination Completed"
             value={brainEyeResultsQuantity}
+            minW={0}
           />
           <Indicator
-            marginRight="md"
             color="blue.500"
             label="Total Completed"
             value={practiceResultsQuantity + brainEyeResultsQuantity}
+            minW={0}
           />
-        </ChakraFlex>
-        <ChakraFlex marginBottom="lg" alignItems="center">
-          <ChakraHeading fontSize="md" marginRight="md" whiteSpace="nowrap" textStyle="title-with-border-bottom">
+        </SimpleGrid>
+
+        <ChakraFlex
+          alignItems={{ base: 'stretch', sm: 'center' }}
+          flexDirection={{ base: 'column', sm: 'row' }}
+          gap={3}
+          minW={0}
+          w="100%"
+        >
+          <ChakraHeading
+            fontSize={{ base: 'sm', md: 'md' }}
+            whiteSpace="nowrap"
+            textStyle="title-with-border-bottom"
+            flexShrink={0}
+          >
             Essays List
           </ChakraHeading>
-          <ChakraFlex>
-            <ChakraInputGroup size="sm">
+          <ChakraFlex flex="1" minW={0} w="100%" maxW={{ base: '100%', sm: '320px' }}>
+            <ChakraInputGroup size="sm" w="100%">
               <ChakraInput
                 borderRadius="sm"
                 borderColor="gray.400"
@@ -124,7 +136,8 @@ export const Library: FC = () => {
             </ChakraInputGroup>
           </ChakraFlex>
         </ChakraFlex>
-        <ChakraFlex>
+
+        <ChakraFlex minW={0} w="100%" direction="column">
           <TextsTable data={essays ?? []} isLoading={isFetching} />
         </ChakraFlex>
       </ChakraFlex>

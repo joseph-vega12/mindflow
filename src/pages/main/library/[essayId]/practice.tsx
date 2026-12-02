@@ -11,7 +11,7 @@ import { BasePage, BasePageTitle } from 'components/layout/Pages';
 import { PracticeTest, PracticeTestConfig, PracticeTestSettings } from 'components/common/Tests';
 import { Timer } from 'components/common';
 
-import { useAuthContext, useFirebaseContext } from 'lib/firebase';
+import { useAuthContext } from 'lib/firebase';
 import { useCountdown } from 'lib/customHooks';
 import { addDoc, collection, doc, getDoc } from 'firebase/firestore';
 import { db } from 'lib/firebase/firebaseInit';
@@ -43,7 +43,7 @@ export const PracticePageTest: FC = () => {
   const essayQuery = useQuery(
     ['essays', essayId],
     async () => {
-      const essay = await getDoc(doc(collection(db, 'essays'), essayId))
+      const essay = await getDoc(doc(collection(db, 'essays'), essayId));
 
       return {
         ...essay.data(),
@@ -125,22 +125,21 @@ export const PracticePageTest: FC = () => {
   }, [countdownState.time]);
 
   return (
-    <BasePage spacing="md">
-      <BasePageTitle
-        showGoBack
-        width="100%"
-        display="flex"
-        title="Practice"
-        paddingBottom="md"
-        alignItems="baseline"
-        justifyContent="space-between"
-      >
+    <BasePage spacing="md" width="100%" minW={0} maxW="100%">
+      <BasePageTitle showGoBack width="100%" minW={0} paddingBottom="md" title="Practice">
         <Timer time={countdownState.time} px={0} />
       </BasePageTitle>
       {!started && (
         <PracticeTestSettings essay={essayQuery.data} isLoading={essayQuery.isLoading} onStart={onStartTest} />
       )}
-      <Box width={testConfig.hopping === 'wide' ? '100%' : '60%'} mx="auto">
+      <Box
+        width={{
+          base: '100%',
+          md: testConfig.hopping === 'wide' ? '100%' : '60%'
+        }}
+        mx="auto"
+        minW={0}
+      >
         {started && (
           <PracticeTest
             isLoading={createTestResultMutation.isLoading}

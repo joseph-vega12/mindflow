@@ -12,13 +12,15 @@ interface IndicatorProps extends ChakraFlexProps {
 
 export const Indicator: FC<IndicatorProps> = ({ value, isLoading = false, label, ...rest }) => {
   return (
-    <ChakraFlex marginBottom="sm" alignItems="center" {...rest}>
-      <Loading isLoading={isLoading}>
+    <ChakraFlex marginBottom="sm" alignItems="center" minW={0} {...rest}>
+      <Loading isLoading={isLoading} flexShrink={0}>
         <ChakraHeading
-          marginRight="md"
+          marginRight={{ base: 'sm', md: 'md' }}
           fontWeight="300"
           lineHeight={1}
           fontSize={{
+            base: '2xl',
+            md: '3xl',
             lg: '4xl',
             xl: '5xl'
           }}
@@ -31,7 +33,11 @@ export const Indicator: FC<IndicatorProps> = ({ value, isLoading = false, label,
         as="h3"
         color="black"
         fontWeight="500"
+        minW={0}
+        whiteSpace="normal"
+        lineHeight="short"
         fontSize={{
+          base: 'sm',
           md: 'sm',
           lg: 'md',
           xl: 'lg'

@@ -47,14 +47,21 @@ export const PracticeExplanation: FC<Props> = () => {
         </Box>
       </Modal>
 
-      <Popover placement="left-start">
+      <Popover placement="bottom-start">
         <PopoverTrigger>
           <Flex alignItems="center" color="blue.500" cursor="pointer" mr="sm">
             <Icon name="info-outline" size="sm" mr="xs" />
             <Text>Help</Text>
           </Flex>
         </PopoverTrigger>
-        <PopoverContent bg="blue.500" color="white" minWidth="450px" px="md">
+        <PopoverContent
+          bg="blue.500"
+          color="white"
+          minWidth={{ base: 'auto', md: '450px' }}
+          maxW={{ base: 'calc(100vw - 2rem)', md: '450px' }}
+          w={{ base: '100%', md: 'auto' }}
+          px="md"
+        >
           <PopoverCloseButton />
           <PopoverHeader border="none">
             <Text display="inline-block" fontSize="lg" borderBottom="sm" borderColor="white">

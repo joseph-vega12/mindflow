@@ -1,6 +1,6 @@
 import { Badge, Box, Button, Flex, Grid, Heading, Spinner, Text } from '@chakra-ui/react';
 import { toast } from 'react-toastify';
-import React, { FC, useEffect, useMemo, useState } from 'react';
+import React, { FC, useEffect, useMemo, useRef, useState } from 'react';
 
 import { EssayDocumentWithId } from 'types';
 import { PercentageProgress } from 'components/common';
@@ -8,6 +8,24 @@ import { PracticeTestConfig } from './index';
 import { PracticeTestText } from './PracticeTestText';
 
 import { useCountdown, UseCountdown } from 'lib/customHooks';
+
+const scrollNearestScrollableToTop = (from: HTMLElement | null) => {
+  let node: HTMLElement | null = from;
+
+  while (node) {
+    const { overflowY } = window.getComputedStyle(node);
+    const canScroll = /(auto|scroll)/.test(overflowY) && node.scrollHeight > node.clientHeight + 1;
+
+    if (canScroll) {
+      node.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    node = node.parentElement;
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
 
 interface Props {
   isLoading: boolean;
@@ -31,6 +49,7 @@ export const PracticeTest: FC<Props> = ({
   countdownActions,
   countdownState
 }) => {
+  const rootRef = useRef<HTMLDivElement>(null);
   const [beforeTestCountdownVal, setBeforeTestCountdownVal] = useState<number>(4);
   const [round, setRound] = useState<number>(1);
   const [totalLines, setTotalLines] = useState<number>(0);
@@ -52,6 +71,15 @@ export const PracticeTest: FC<Props> = ({
 
   const canSelectLine = useMemo(() => countdownState.time === 0 || willRedo, [countdownState.time, willRedo]);
 
+  const scrollToTop = () => scrollNearestScrollableToTop(rootRef.current);
+
+  const restartBeforeRoundCountdown = () => {
+    scrollToTop();
+    setBeforeTestCountdownVal(4);
+    beforeTestCountdownActions.reset();
+    beforeTestCountdownActions.start();
+  };
+
   const onRedo = (selectedTargetLine?: number) => {
     countdownActions.pause();
 
@@ -63,11 +91,8 @@ export const PracticeTest: FC<Props> = ({
 
       handleCountdownReset(true);
 
-      setBeforeTestCountdownVal(4);
       setWillRedo(false);
-
-      beforeTestCountdownActions.reset();
-      beforeTestCountdownActions.start();
+      restartBeforeRoundCountdown();
     }
   };
 
@@ -135,10 +160,7 @@ export const PracticeTest: FC<Props> = ({
     setRound((prevState) => prevState + 1);
 
     handleCountdownReset(false);
-
-    setBeforeTestCountdownVal(4);
-    beforeTestCountdownActions.reset();
-    beforeTestCountdownActions.start();
+    restartBeforeRoundCountdown();
   };
 
   useEffect(() => {
@@ -161,15 +183,12 @@ export const PracticeTest: FC<Props> = ({
     setRound((prevState) => prevState + 1);
 
     handleCountdownReset(false);
-
-    setBeforeTestCountdownVal(4);
-    beforeTestCountdownActions.reset();
-    beforeTestCountdownActions.start();
+    restartBeforeRoundCountdown();
   };
 
   if (isLoading) {
     return (
-      <Box display="flex" minH="50vh" justifyContent="center" alignItems="center">
+      <Box ref={rootRef} display="flex" minH="50vh" justifyContent="center" alignItems="center">
         <Spinner
           // @ts-ignore
           boxSize="100px"
@@ -184,26 +203,48 @@ export const PracticeTest: FC<Props> = ({
 
   if (beforeTestCountdownState.time) {
     return (
-      <Box display="flex" minH="50vh" justifyContent="center" alignItems="center">
+      <Box ref={rootRef} display="flex" minH="50vh" justifyContent="center" alignItems="center">
         <Text fontSize="6xl">{beforeTestCountdownVal}</Text>
       </Box>
     );
   }
 
   return (
-    <Grid templateColumns="9fr 3fr" columnGap="lg">
-      <Box my={4}>
-        <Box display="flex" alignItems="baseline">
-          <Heading textStyle="title-with-border-bottom" fontSize="md" px={2} mb={3}>
+    <Grid
+      ref={rootRef}
+      templateColumns={{ base: '1fr', md: '9fr 3fr' }}
+      columnGap="lg"
+      rowGap={{ base: 4, md: 0 }}
+      w="100%"
+      minW={0}
+    >
+      <Box my={{ base: 2, md: 4 }} minW={0}>
+        <Box
+          display="flex"
+          alignItems={{ base: 'flex-start', md: 'baseline' }}
+          flexDirection={{ base: 'column', sm: 'row' }}
+          flexWrap="wrap"
+          gap={{ base: 2, sm: 0 }}
+          minW={0}
+          mb={{ base: 2, md: 0 }}
+        >
+          <Heading
+            textStyle="title-with-border-bottom"
+            fontSize={{ base: 'sm', md: 'md' }}
+            px={2}
+            mb={{ base: 1, md: 3 }}
+            wordBreak="break-word"
+            minW={0}
+          >
             {essay?.name}
           </Heading>
-          <Box mx={3}>
+          <Box mx={{ base: 2, sm: 3 }} mb={{ base: 2, md: 0 }}>
             <Badge colorScheme="gray" fontSize="sm" width="100px" variant="solid" textAlign="center">
               Round {round}/{testConfig.numberOfRounds}
             </Badge>
           </Box>
         </Box>
-        <Box>
+        <Box minW={0}>
           <PracticeTestText
             essay={essay}
             testConfig={testConfig}
@@ -222,11 +263,16 @@ export const PracticeTest: FC<Props> = ({
         </Box>
       </Box>
 
-      <Box py={4}>
-        <Box position="sticky" top="50%" transform="translateY(-50%)" fontWeight="bold">
+      <Box py={{ base: 2, md: 4 }} minW={0}>
+        <Box
+          position={{ base: 'static', md: 'sticky' }}
+          top={{ md: '50%' }}
+          transform={{ base: 'none', md: 'translateY(-50%)' }}
+          fontWeight="bold"
+        >
           {canSelectLine && (
             <Box my={2}>
-              <Text>Please select the last line that you have read!</Text>
+              <Text fontSize={{ base: 'sm', md: 'md' }}>Please select the last line that you have read!</Text>
 
               <Box my={3}>
                 <Text>You've read:</Text>
@@ -235,14 +281,20 @@ export const PracticeTest: FC<Props> = ({
             </Box>
           )}
 
-          <Box display="flex" flexDirection={{ lg: 'row', md: 'column' }} justifyContent="space-evenly">
+          <Box
+            display="flex"
+            flexDirection={{ base: 'row', md: 'column', lg: 'row' }}
+            justifyContent="space-evenly"
+            flexWrap="wrap"
+            gap={{ base: 2, md: 0 }}
+          >
             <Button size="sm" colorScheme="red" onClick={onGiveUp}>
               Quit
             </Button>
 
             <Button
-              marginY={{ lg: 'none', md: 'sm' }}
-              marginX={{ lg: 'sm', md: 'none' }}
+              marginY={{ base: 0, md: 'sm', lg: 'none' }}
+              marginX={{ base: 0, md: 'none', lg: 'sm' }}
               size="sm"
               onClick={() => onRedo()}
             >

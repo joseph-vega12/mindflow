@@ -1,5 +1,6 @@
-import { Text } from '@chakra-ui/react';
 import React, { FC, useMemo } from 'react';
+
+import { Box, Text } from '@chakra-ui/react';
 
 import { BrainEyeTestResult, FirebaseObjectWithKey } from 'types';
 import { formatTimestamp } from 'lib/utils';
@@ -41,6 +42,10 @@ export const BrainEyeTestResultsTable: FC<Props> = ({ data, isLoading }) => {
     []
   );
 
-  // @ts-ignore
-  return <Table data={data ?? []} columns={columns} isLoading={isLoading} />;
+  return (
+    <Box w="100%" minW={0}>
+      {/* @ts-ignore */}
+      <Table data={data ?? []} columns={columns} isLoading={isLoading} />
+    </Box>
+  );
 };

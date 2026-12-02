@@ -17,6 +17,7 @@ interface BaseTestCardProps {
   completed?: boolean;
   onClick?: () => any;
   disabled?: boolean;
+  desktopWidth?: number;
 }
 
 export const BaseTestCard: FC<BaseTestCardProps> = ({
@@ -25,10 +26,19 @@ export const BaseTestCard: FC<BaseTestCardProps> = ({
   completed,
   onClick,
   children,
-  disabled = false
+  disabled = false,
+  desktopWidth = 250
 }) => {
+  const desktopW = `${desktopWidth}px`;
+
   return (
-    <BaseCard padding="unset" width="100%" maxWidth="420px" height="500px">
+    <BaseCard
+      padding="unset"
+      width={{ base: '100%', md: desktopW }}
+      maxWidth={{ base: '100%', md: desktopW }}
+      height="500px"
+      flexShrink={0}
+    >
       <ChakraFlex
         gridGap="lg"
         padding="md"

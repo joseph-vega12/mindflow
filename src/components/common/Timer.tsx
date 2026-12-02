@@ -26,7 +26,7 @@ export const Timer: FC<Props> = ({ time, ...rest }) => {
   }, [time]);
 
   return (
-    <Text fontSize="2xl" fontWeight="600" color="blue.500" {...rest}>
+    <Text fontSize={{ base: 'lg', sm: 'xl', md: '2xl' }} fontWeight="600" color="blue.500" whiteSpace="nowrap" {...rest}>
       {formattedTime}
     </Text>
   );

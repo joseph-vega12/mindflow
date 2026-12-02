@@ -15,6 +15,7 @@ import {
   Radio as ChakraRadio,
   RadioGroup as ChakraRadioGroup,
   Select as ChakraSelect,
+  SimpleGrid,
   Stack as ChakraStack,
   Text as ChakraText
 } from '@chakra-ui/react';
@@ -48,7 +49,7 @@ export const PracticeTestSettings: FC<PracticeTestSettingsProps> = ({ essay, isL
   const [soundUrl, setSoundUrl] = useState<string>(
     'https://firebasestorage.googleapis.com/v0/b/mindflow-1e15b.appspot.com/o/audios%2Falarm.wav?alt=media&token=f3bc7be7-4289-4fb5-9741-22cbf26a67f2'
   );
-  const [isPlaying, { onToggleAudio, setSource, audioIsLoading }] = useAudio();
+  const [, { onToggleAudio, setSource, audioIsLoading }] = useAudio();
 
   useEffect(() => {
     setSource(soundUrl, false);
@@ -95,62 +96,112 @@ export const PracticeTestSettings: FC<PracticeTestSettingsProps> = ({ essay, isL
     }
   ];
 
+  const fieldLabelProps = {
+    fontSize: { base: 'sm', md: 'md' } as const,
+    mb: { base: 1, md: 2 } as const
+  };
+
   return (
-    <ChakraFlex height="100%" flexDirection="column">
-      <ChakraFlex flexDirection="column">
-        <ChakraFlex justifyContent="space-between">
-          <ChakraFlex flexDirection="column" maxWidth="40%">
-            <InfoDescription marginBottom="sm" label="Essay title" isLoading={isLoading} description={essay?.name} />
-            <ChakraFlex>
-              <InfoDescription
-                marginRight="md"
-                label="Number of words"
-                isLoading={isLoading}
-                description={essay?.totalOfSentences}
-              />
-              <InfoDescription label="Level" description={essay?.difficult} isLoading={isLoading} />
-            </ChakraFlex>
+    <ChakraFlex height="100%" flexDirection="column" w="100%" minW={0}>
+      <ChakraFlex
+        justifyContent="space-between"
+        alignItems="flex-start"
+        flexDirection="row"
+        gridGap={2}
+        minW={0}
+      >
+        <ChakraFlex flexDirection="column" maxWidth={{ base: '75%', md: '40%' }} minW={0} flex="1">
+          <InfoDescription marginBottom="sm" label="Essay title" isLoading={isLoading} description={essay?.name} />
+          <ChakraFlex flexWrap="wrap" gridGap={{ base: 2, md: 0 }}>
+            <InfoDescription
+              marginRight="md"
+              label="Number of words"
+              isLoading={isLoading}
+              description={essay?.totalOfSentences}
+            />
+            <InfoDescription label="Level" description={essay?.difficult} isLoading={isLoading} />
           </ChakraFlex>
-          <Box>
-            <PracticeExplanation />
-          </Box>
         </ChakraFlex>
+        <Box flexShrink={0}>
+          <PracticeExplanation />
+        </Box>
       </ChakraFlex>
-      <ChakraDivider marginY="lg" borderColor="gray.400" />
-      <ChakraFlex flexDirection="column">
+
+      <ChakraDivider marginY={{ base: 'md', md: 'lg' }} borderColor="gray.400" />
+
+      <ChakraFlex flexDirection="column" minW={0}>
         <ChakraHeading marginBottom="md" textStyle="title-with-border-bottom" fontSize="md">
           Essay Settings
         </ChakraHeading>
-        <ChakraFlex flexDirection="column" width={{ lg: '80%', md: '100%' }}>
-          <ChakraFlex marginBottom="md">
-            <ChakraFlex marginRight="lg" flex="1" flexDirection="column">
-              <ChakraFormLabel mb={5}>Number of rounds</ChakraFormLabel>
-              <Slider
-                min={5}
-                max={20}
-                step={5}
-                value={numberOfRounds}
-                // @ts-ignore
-                onChange={setNumberOfRounds}
-              />
+        <ChakraFlex flexDirection="column" width={{ base: '100%', lg: '80%' }} minW={0} gridGap={{ base: 3, md: 0 }}>
+          <SimpleGrid
+            columns={{ base: 1, md: 2 }}
+            spacing={{ base: 3, md: 6 }}
+            marginBottom={{ base: 0, md: 'md' }}
+            w="100%"
+            minW={0}
+          >
+            <ChakraFlex flexDirection="column" minW={0} maxW="100%">
+              <ChakraFormLabel {...fieldLabelProps} mb={{ base: 3, md: 5 }}>
+                Number of rounds
+              </ChakraFormLabel>
+              <Box
+                w={{ base: '92%', md: '100%' }}
+                maxW="100%"
+                minW={0}
+                mx={{ base: 'auto', md: 0 }}
+                pb={6}
+                overflow="visible"
+                sx={{
+                  '.input-range': { width: '100%', margin: 0 },
+                  '.input-range__label--min, .input-range__label--max': {
+                    display: 'none'
+                  },
+                  '@media screen and (min-width: 48em)': {
+                    '.input-range__label--min, .input-range__label--max': {
+                      display: 'block'
+                    }
+                  }
+                }}
+              >
+                <Slider
+                  min={5}
+                  max={20}
+                  step={5}
+                  value={numberOfRounds}
+                  // @ts-ignore
+                  onChange={setNumberOfRounds}
+                />
+              </Box>
             </ChakraFlex>
-            <ChakraFlex flex="1" flexDirection="column">
-              <ChakraFormLabel mb={2}>Round Duration</ChakraFormLabel>
+            <ChakraFlex flexDirection="column" minW={0} maxW="100%">
+              <ChakraFormLabel {...fieldLabelProps}>Round Duration</ChakraFormLabel>
               <ChakraRadioGroup
                 value={practiceType}
                 // @ts-ignore
                 onChange={(val) => setPracticeType(val)}
               >
-                <ChakraStack spacing={3} direction="row">
-                  <ChakraRadio value="regular">1 minute</ChakraRadio>
-                  <ChakraRadio value="oneTwenty">1 minute 20 seconds</ChakraRadio>
+                <ChakraStack spacing={{ base: 2, md: 3 }} direction={{ base: 'row', md: 'row' }} flexWrap="wrap">
+                  <ChakraRadio value="regular" size="sm">
+                    1 minute
+                  </ChakraRadio>
+                  <ChakraRadio value="oneTwenty" size="sm">
+                    <Box as="span" display={{ base: 'inline', md: 'none' }}>
+                      1 min 20 sec
+                    </Box>
+                    <Box as="span" display={{ base: 'none', md: 'inline' }}>
+                      1 minute 20 seconds
+                    </Box>
+                  </ChakraRadio>
                 </ChakraStack>
               </ChakraRadioGroup>
             </ChakraFlex>
-          </ChakraFlex>
-          <ChakraFlex marginBottom="md">
-            <ChakraFlex marginRight="lg" flex="1" flexDirection="column">
-              <ChakraFormLabel>Font Family</ChakraFormLabel>
+          </SimpleGrid>
+
+          {/* Font Family | Font Size */}
+          <ChakraFlex marginBottom={{ base: 0, md: 'md' }} flexDirection="row" minW={0}>
+            <ChakraFlex marginRight={{ base: 2, md: 'lg' }} flex="1" flexDirection="column" minW={0}>
+              <ChakraFormLabel {...fieldLabelProps}>Font Family</ChakraFormLabel>
               <ChakraSelect
                 size="sm"
                 value={fontFamily}
@@ -162,8 +213,8 @@ export const PracticeTestSettings: FC<PracticeTestSettingsProps> = ({ essay, isL
                 <option value="Montserrat">Montserrat</option>
               </ChakraSelect>
             </ChakraFlex>
-            <ChakraFlex flex="1" flexDirection="column">
-              <ChakraFormLabel flexDirection="column">Font Size</ChakraFormLabel>
+            <ChakraFlex flex="1" flexDirection="column" minW={0}>
+              <ChakraFormLabel {...fieldLabelProps}>Font Size</ChakraFormLabel>
               <ChakraNumberInput
                 size="sm"
                 min={13}
@@ -181,10 +232,19 @@ export const PracticeTestSettings: FC<PracticeTestSettingsProps> = ({ essay, isL
             </ChakraFlex>
           </ChakraFlex>
 
-          <ChakraFlex marginBottom="md" alignItems="center">
-            <ChakraFlex flex="1" flexDirection="column" mr="lg">
-              <ChakraFormLabel whiteSpace="nowrap">Target Lines</ChakraFormLabel>
+          {/* Target Lines | Columns */}
+          <ChakraFlex
+            marginBottom={{ base: 0, md: 'md' }}
+            alignItems="flex-start"
+            flexDirection="row"
+            minW={0}
+          >
+            <ChakraFlex flex="1" flexDirection="column" mr={{ base: 2, md: 'lg' }} minW={0}>
+              <ChakraFormLabel {...fieldLabelProps} whiteSpace="nowrap">
+                Target Lines
+              </ChakraFormLabel>
               <ChakraSelect
+                size="sm"
                 value={targetLines}
                 disabled={isLoading}
                 onChange={(ev) => setTargetLines(Number(ev.target.value) as PracticeTestConfig['targetLines'])}
@@ -195,8 +255,8 @@ export const PracticeTestSettings: FC<PracticeTestSettingsProps> = ({ essay, isL
               </ChakraSelect>
             </ChakraFlex>
 
-            <ChakraFlex flex="1" flexDirection="column">
-              <ChakraFormLabel mb={1}>Number of Columns</ChakraFormLabel>
+            <ChakraFlex flex="1" flexDirection="column" minW={0}>
+              <ChakraFormLabel {...fieldLabelProps}>Columns</ChakraFormLabel>
               <ChakraSelect
                 size="sm"
                 disabled={isLoading}
@@ -211,24 +271,31 @@ export const PracticeTestSettings: FC<PracticeTestSettingsProps> = ({ essay, isL
             </ChakraFlex>
           </ChakraFlex>
 
-          <ChakraFlex alignItems="center">
-            <ChakraFlex marginRight="md" w="50%" flexDirection="column">
-              <ChakraFormLabel mb={1}>Width of column</ChakraFormLabel>
+          {/* Width | Sound */}
+          <ChakraFlex alignItems="flex-end" flexDirection="row" minW={0} gridGap={{ base: 2, md: 0 }}>
+            <ChakraFlex marginRight={{ base: 0, md: 'md' }} flex="1" flexDirection="column" minW={0}>
+              <ChakraFormLabel {...fieldLabelProps} mb={1}>
+                Width of column
+              </ChakraFormLabel>
               <ChakraRadioGroup
                 value={hopping}
                 // @ts-ignore
                 onChange={(val) => setHopping(val)}
               >
-                <ChakraStack spacing={3} direction="row">
-                  <ChakraRadio value="wide">Wide</ChakraRadio>
-                  <ChakraRadio value="narrow">Narrow</ChakraRadio>
+                <ChakraStack spacing={{ base: 2, md: 3 }} direction="row">
+                  <ChakraRadio value="wide" size="sm">
+                    Wide
+                  </ChakraRadio>
+                  <ChakraRadio value="narrow" size="sm">
+                    Narrow
+                  </ChakraRadio>
                 </ChakraStack>
               </ChakraRadioGroup>
             </ChakraFlex>
 
-            <ChakraFlex width="33%" alignItems="flex-end">
-              <ChakraFlex flex="1" flexDirection="column">
-                <ChakraFormLabel>Sound</ChakraFormLabel>
+            <ChakraFlex flex="1" alignItems="flex-end" minW={0}>
+              <ChakraFlex flex="1" flexDirection="column" minW={0}>
+                <ChakraFormLabel {...fieldLabelProps}>Sound</ChakraFormLabel>
                 <ChakraSelect
                   size="sm"
                   disabled={isLoading}
@@ -245,18 +312,20 @@ export const PracticeTestSettings: FC<PracticeTestSettingsProps> = ({ essay, isL
               </ChakraFlex>
 
               <Loading isLoading={audioIsLoading}>
-                <Icon name="play-circle" ml="md" mb="xs" cursor="pointer" onClick={() => onToggleAudio()} />
+                <Icon name="play-circle" ml="sm" mb="xs" cursor="pointer" onClick={() => onToggleAudio()} />
               </Loading>
             </ChakraFlex>
           </ChakraFlex>
         </ChakraFlex>
       </ChakraFlex>
-      <ChakraFlex marginY="lg" alignItems="center">
+
+      <ChakraFlex marginY={{ base: 'md', md: 'lg' }} alignItems="center" minW={0}>
         <ChakraButton
           size="sm"
           paddingX="lg"
           marginRight="xl"
           colorScheme="blue"
+          flexShrink={0}
           onClick={() =>
             onStart({
               fontFamily,
@@ -275,12 +344,17 @@ export const PracticeTestSettings: FC<PracticeTestSettingsProps> = ({ essay, isL
         <ChakraDivider borderColor="gray.400" />
       </ChakraFlex>
 
-      <ChakraFlex flexDirection="column" alignItems="center">
+      <ChakraFlex flexDirection="column" alignItems="center" minW={0} w="100%">
         <ChakraHeading textStyle="title-with-border-bottom" fontSize="md" my="smm" mb="lg" textAlign="center">
           Sample text
         </ChakraHeading>
-        <ChakraFlex width="80%" mx="auto" justifyContent="center" position="relative">
-          <Box width={hopping === 'wide' ? '100%' : '60%'} mx="auto" position="relative">
+        <ChakraFlex width={{ base: '100%', md: '80%' }} mx="auto" justifyContent="center" position="relative" minW={0}>
+          <Box
+            width={{ base: '100%', md: hopping === 'wide' ? '100%' : '60%' }}
+            mx="auto"
+            position="relative"
+            minW={0}
+          >
             {numberOfColumns === 2 && (
               <Box position="absolute" top={0} bottom={0} left="50%" width="1px" bg="blue.500" borderRadius="sm" />
             )}
@@ -291,7 +365,12 @@ export const PracticeTestSettings: FC<PracticeTestSettingsProps> = ({ essay, isL
                 <Box position="absolute" top={0} bottom={0} left="66%" width="2px" bg="blue.500" borderRadius="sm" />
               </>
             )}
-            <ChakraText fontFamily={fontFamily} fontSize={fontSize} style={{ textIndent: '30px' }} textAlign="justify">
+            <ChakraText
+              fontFamily={fontFamily}
+              fontSize={{ base: Math.min(fontSize, 16), md: fontSize }}
+              style={{ textIndent: '30px' }}
+              textAlign="justify"
+            >
               Sometimes, an admissions or certification test can feel like a “life or death” situation if you have your
               heart set on going to school or being granted the "right" to perform as a professional in your field, such
               as with the medical boards or the BAR exam. You also may have reasonable concerns about taking the a test

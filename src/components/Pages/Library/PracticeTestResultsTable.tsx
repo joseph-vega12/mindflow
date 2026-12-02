@@ -1,10 +1,10 @@
-import { Box, Button, Grid, Text } from '@chakra-ui/react';
-import { filter, meanBy, uniqBy } from 'lodash';
 import React, { FC, useMemo } from 'react';
+
+import { Box, Text } from '@chakra-ui/react';
 
 import { FirebaseObjectWithKey, PracticeTestResult } from 'types';
 import { Table } from 'components/common/Table';
-import { formatTimestamp, secondsParser } from 'lib/utils';
+import { formatTimestamp } from 'lib/utils';
 
 interface Props {
   data: FirebaseObjectWithKey<PracticeTestResult>[];
@@ -42,6 +42,10 @@ export const PracticeTestResultsTable: FC<Props> = ({ data, isLoading }) => {
     []
   );
 
-  // @ts-ignore
-  return <Table data={data ?? []} columns={columns} isLoading={isLoading} />;
+  return (
+    <Box w="100%" minW={0}>
+      {/* @ts-ignore */}
+      <Table data={data ?? []} columns={columns} isLoading={isLoading} />
+    </Box>
+  );
 };

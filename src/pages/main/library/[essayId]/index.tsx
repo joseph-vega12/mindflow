@@ -15,8 +15,13 @@ import { collection, doc, getDoc } from 'firebase/firestore';
 import { db } from 'lib/firebase/firebaseInit';
 
 const boxStyle = {
-  overflowY: 'scroll',
-  height: '220px'
+  overflowY: 'scroll' as const,
+  height: '220px',
+  width: '100%',
+  table: {
+    display: 'table',
+    width: '100%'
+  }
 };
 
 export const LibraryEssay: FC = () => {
@@ -24,7 +29,7 @@ export const LibraryEssay: FC = () => {
   const navigate = useNavigate();
 
   const { data: essay, isLoading } = useQuery(['essays', essayId], async () => {
-    const essay = await getDoc(doc(collection(db, 'essays'), essayId))
+    const essay = await getDoc(doc(collection(db, 'essays'), essayId));
 
     return essay.data() as Essay;
   });
@@ -37,7 +42,7 @@ export const LibraryEssay: FC = () => {
       practiceTestResults: filter(textTestResults, { type: 'practice' }),
       brainEyeTestResults: filter(textTestResults, { type: 'brain-eye-coordination' })
     };
-  }, [results]);
+  }, [results, essayId]);
 
   const infos = useMemo<{ label: string; key: string; default?: any }[]>(() => {
     const dataKeys = [
@@ -54,16 +59,36 @@ export const LibraryEssay: FC = () => {
   return (
     <BasePage width="100%" spacing="sm">
       <BasePageTitle
-        paddingX="xl"
+        paddingX={{ base: 0, md: 'xl' }}
         paddingBottom="md"
         display="flex"
         alignItems="baseline"
+        flexDirection={{ base: 'column', md: 'row' }}
+        flexWrap="wrap"
         title="Library"
         showGoBack={true}
+        minW={0}
+        w="100%"
       >
-        <ChakraFlex marginLeft="md" gridGap="lg" alignItems="center">
+        <ChakraFlex
+          marginLeft={{ base: 0, md: 'md' }}
+          marginTop={{ base: 1, md: 0 }}
+          gridGap={{ base: 1, sm: 2, md: 'lg' }}
+          alignItems={{ base: 'flex-start', md: 'center' }}
+          flexDirection={{ base: 'column', sm: 'row' }}
+          flexWrap="wrap"
+          minW={0}
+          w={{ base: '100%', md: 'auto' }}
+        >
           {infos.map(({ label, key }) => (
-            <ChakraText key={key} color="gray.500" fontWeight="bold">
+            <ChakraText
+              key={key}
+              color="gray.500"
+              fontWeight="bold"
+              fontSize={{ base: 'xs', sm: 'sm', md: 'md' }}
+              minW={0}
+              wordBreak="break-word"
+            >
               {label}:
               <ChakraText as="span" paddingLeft="xs" color="black" fontWeight="400">
                 {get(essay, key)}
@@ -72,11 +97,19 @@ export const LibraryEssay: FC = () => {
           ))}
         </ChakraFlex>
       </BasePageTitle>
-      <Loading isLoading={isLoading}>
-        <ChakraFlex justifyContent="center" gridGap="lg">
+
+      <Loading isLoading={isLoading} width="100%">
+        <ChakraFlex
+          justifyContent="flex-start"
+          gridGap="lg"
+          width="100%"
+          flexDirection={{ base: 'column', md: 'row' }}
+          alignItems="flex-start"
+        >
           <BaseTestCard
             icon="practice_test"
             label="Practice"
+            desktopWidth={250}
             completed={!!practiceTestResults.length}
             onClick={() => navigate(`/library/${essayId}/practice`)}
           >
@@ -89,6 +122,7 @@ export const LibraryEssay: FC = () => {
           <BaseTestCard
             icon="brain_eye_coordination"
             label="Brain-Eye Coordination"
+            desktopWidth={282}
             completed={!!brainEyeTestResults.length}
             onClick={() => navigate(`/library/${essayId}/brain-eye-coordination`)}
           >
