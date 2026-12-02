@@ -32,17 +32,16 @@ export const Training: FC<{}> = () => {
   const { data: watchedVideo, refetch, isLoading } = useQuery(
     ['query:users videos watched'],
     async () => {
-      const usersRef = collection(db, 'users')
-        .withConverter({
-          fromFirestore: (doc) => {
-            if (doc.id === user.uid) {
-              return {
-                ...doc.data().activity.stats.videos
-              };
-            }
-          },
-          toFirestore: (doc) => doc
-        })
+      const usersRef = collection(db, 'users').withConverter({
+        fromFirestore: (doc) => {
+          if (doc.id === user.uid) {
+            return {
+              ...doc.data().activity.stats.videos
+            };
+          }
+        },
+        toFirestore: (doc) => doc
+      });
 
       const usersSnap = await getDocs(usersRef);
 
@@ -131,7 +130,6 @@ export const Training: FC<{}> = () => {
 
     newVideoFeedEvent.user.picture = picture || '';
 
-
     await addDoc(collection(db, 'feed'), newVideoFeedEvent);
 
     const getNextVideoId = () => {
@@ -162,28 +160,28 @@ export const Training: FC<{}> = () => {
   };
 
   return (
-    <BasePage spacing="md">
+    <BasePage spacing="md" minW={0} maxW="100%" overflow="hidden">
       <BasePageTitle paddingBottom="md" title="Training Videos" />
       <Flex
+        w="100%"
+        minW={0}
         height="100%"
-        justifyContent={{ lg: 'space-between', md: 'flex-start' }}
+        gap={{ base: 4, xl: 0 }}
+        justifyContent={{ base: 'flex-start', xl: 'space-between' }}
         key={videoId}
-        flexDirection={{ md: 'column', lg: 'row' }}
+        flexDirection={{ base: 'column', xl: 'row' }}
       >
         <Flex
           direction="column"
           width="100%"
-          marginRight={{ lg: 'xl', md: 'none' }}
-          marginBottom={{ lg: 'none', md: 'lg' }}
+          minW={0}
+          flex={{ base: 'none', xl: '1.2' }}
+          marginRight={{ base: 0, xl: 'xl' }}
+          marginBottom={{ base: 0, xl: 0 }}
         >
-          <SimpleGrid columns={2} marginBottom={{ lg: 'xl', md: 'md' }}>
+          <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3} marginBottom={{ base: 4, xl: 'xl' }} minW={0}>
             {playlistIndicators.map((playlistIndicator) => (
-              <Box
-                key={playlistIndicator.playlistId}
-                _first={{
-                  marginRight: 'md'
-                }}
-              >
+              <Box key={playlistIndicator.playlistId} minW={0}>
                 <Indicator
                   key={playlistIndicator.playlistId}
                   color="teal"
@@ -198,33 +196,46 @@ export const Training: FC<{}> = () => {
             ))}
           </SimpleGrid>
           {currentVideo && (
-            <Box>
+            <Box minW={0} w="100%">
               <VideoPlayer videoUrl={currentVideo.url} onFinish={onVideoFinished} />
-              <Box marginTop={[15, 25]}>
+              <Box marginTop={{ base: 3, md: 4, lg: 6 }} minW={0}>
                 <Meta video={currentVideo} />
               </Box>
             </Box>
           )}
         </Flex>
-        <Flex width="100%">
+
+        <Flex width="100%" minW={0} flex={{ base: 'none', xl: '1' }}>
           <Box
             width="100%"
-            overflow="auto"
+            minW={0}
+            overflow="hidden"
             height="fit-content"
             borderColor="gray.200"
             borderWidth={1}
             borderStyle="solid"
             borderRadius={10}
-            padding={3}
+            padding={{ base: 2, md: 3 }}
           >
             <Tabs
               height="100%"
-              overflow="auto"
+              overflow="hidden"
               variant="enclosed"
               index={currentPlaylistIndex}
               onChange={setCurrentPlaylistIndex}
+              isFitted
             >
-              <TabList mb={2} borderBottomColor="gray.300" d="flex">
+              <TabList
+                mb={2}
+                borderBottomColor="gray.300"
+                overflowX="auto"
+                overflowY="hidden"
+                flexWrap="nowrap"
+                css={{
+                  scrollbarWidth: 'none',
+                  '&::-webkit-scrollbar': { display: 'none' }
+                }}
+              >
                 {playlists?.map((playlist) => (
                   <Tab
                     key={playlist.feedid}
@@ -238,21 +249,29 @@ export const Training: FC<{}> = () => {
                     }}
                     backgroundColor="transparent"
                     flex="1"
-                    py="3"
+                    minW={{ base: '140px', md: 0 }}
+                    py={{ base: 2, md: 3 }}
+                    px={{ base: 2, md: 3 }}
                     borderBottomColor="gray.300"
-                    fontSize={['sm', 'md']}
+                    fontSize={{ base: 'xs', sm: 'sm', md: 'md' }}
                     borderRadius={10}
                     borderBottomLeftRadius={0}
                     borderBottomRightRadius={0}
+                    whiteSpace="nowrap"
                   >
                     {playlist.title} Videos
                   </Tab>
                 ))}
               </TabList>
-              <TabPanels height="550px" overflow="auto" px={3}>
+              <TabPanels
+                height={{ base: '320px', sm: '400px', md: '480px', xl: '550px' }}
+                overflow="auto"
+                px={{ base: 1, md: 3 }}
+                minW={0}
+              >
                 {playlists?.map((playlist) => {
                   return (
-                    <TabPanel key={playlist.feedid}>
+                    <TabPanel key={playlist.feedid} px={{ base: 1, md: 4 }}>
                       <EmptyData empty={!playlist.videos.length}>
                         <VideosList
                           videos={playlist.videos}
