@@ -122,7 +122,9 @@ export const Table: FC<TableProps> = ({
                   <CellComponent
                     {...cell.getCellProps()}
                     key={cell.getCellProps().key}
-                    width={!hasHeading ? '100%' : 'auto'}
+                    width={!hasHeading ? '100%' : cell.column?.width ?? 'auto'}
+                    minWidth={cell.column?.minWidth}
+                    allowWrap={!!cell.column?.allowWrap}
                   >
                     <Loading isLoading={isLoading}>{cell.render('Cell')}</Loading>
                   </CellComponent>

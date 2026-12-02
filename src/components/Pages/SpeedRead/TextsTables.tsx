@@ -1,5 +1,5 @@
 import React, { FC, useMemo } from 'react';
-import { Badge, Button, Text } from '@chakra-ui/react';
+import { Badge, Box, Button, Text } from '@chakra-ui/react';
 import { find, groupBy } from 'lodash';
 import { useNavigate } from 'react-router-dom';
 
@@ -38,14 +38,21 @@ export const TextsTable: FC<Props> = ({ data, isLoading }) => {
     () => [
       {
         Header: 'Name',
-        width: '20%',
+        width: '40%',
+        minWidth: '240px',
+        allowWrap: true,
         accessor: (row: EssayOrCustomEssayDocumentWithId) => {
-          return <Text whiteSpace="normal">{row.name}</Text>;
+          return (
+            <Text whiteSpace="normal" wordBreak="break-word">
+              {row.name}
+            </Text>
+          );
         }
       },
       {
         Header: 'Difficulty level',
-        width: '15%',
+        width: '12%',
+        minWidth: '100px',
         accessor: (row: EssayOrCustomEssayDocumentWithId) => {
           if (!row.isCustom) {
             // @ts-ignore
@@ -101,6 +108,7 @@ export const TextsTable: FC<Props> = ({ data, isLoading }) => {
                 variant="outline"
                 colorScheme="gray"
                 color="blue.900"
+                size="sm"
                 onClick={() => navigate(`/speed-test/${row.id}/result`)}
               >
                 Result
@@ -116,9 +124,8 @@ export const TextsTable: FC<Props> = ({ data, isLoading }) => {
             );
           }
 
-          const actions = [
+          return (
             <Button
-              key="assessment"
               variant="outline"
               colorScheme="gray"
               color="blue.900"
@@ -128,23 +135,17 @@ export const TextsTable: FC<Props> = ({ data, isLoading }) => {
             >
               Assessment
             </Button>
-          ];
-
-          // if (row.isCustom) {
-          //   actions.push(
-          //     <Button size="sm" colorScheme="red" variant="outline" mx="sm" onClick={delete}>
-          //       Delete
-          //     </Button>
-          //   );
-          // }
-
-          return actions;
+          );
         }
       }
     ],
     [data, speedTestsResults, blockedTests]
   );
 
-  // @ts-ignore
-  return <Table data={data ?? []} columns={columns} isLoading={isLoading} />;
+  return (
+    <Box w="100%" minW={0} overflowX="auto">
+      {/* @ts-ignore */}
+      <Table data={data ?? []} columns={columns} isLoading={isLoading} />
+    </Box>
+  );
 };

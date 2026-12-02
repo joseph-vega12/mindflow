@@ -4,6 +4,7 @@ export const HeaderComponent = styled.th<any>`
   width: ${(p) => {
     return p.width ?? '';
   }};
+  min-width: ${(p) => p.minWidth ?? ''};
   background: ${(p) => p.background ?? '#F2F2F2'};
   color: ${(p) => p.color ?? '#999999'};
   font-size ${(p) => p.fontSize ?? '16px'};

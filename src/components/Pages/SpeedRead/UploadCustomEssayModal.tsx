@@ -105,8 +105,14 @@ export const UploadCustomEssayModal: FC<Props> = ({ isOpen, onClose, onOpen }) =
               }
             />
           </ChakraFlex>
-          <ChakraFlex width="100%" my="md">
-            <ChakraFlex width="100%" flexDirection="column" marginRight="md">
+          <ChakraFlex
+            width="100%"
+            my="md"
+            flexDirection={{ base: 'column', md: 'row' }}
+            gap={{ base: 3, md: 0 }}
+            minW={0}
+          >
+            <ChakraFlex width="100%" flexDirection="column" marginRight={{ base: 0, md: 'md' }} minW={0}>
               <ChakraFormLabel>Text Author</ChakraFormLabel>
               <ChakraInput
                 borderRadius="sm"
@@ -118,7 +124,7 @@ export const UploadCustomEssayModal: FC<Props> = ({ isOpen, onClose, onOpen }) =
                 }
               />
             </ChakraFlex>
-            <ChakraFlex width="100%" flexDirection="column">
+            <ChakraFlex width="100%" flexDirection="column" minW={0}>
               <ChakraFormLabel>Text Source</ChakraFormLabel>
               <ChakraInput
                 borderRadius="sm"

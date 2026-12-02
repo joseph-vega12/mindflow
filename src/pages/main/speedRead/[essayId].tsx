@@ -249,17 +249,8 @@ export const SpeedReadText: FC = () => {
     }
   };
   return (
-    <BasePage spacing="md">
-      <BasePageTitle
-        showGoBack
-        started={started}
-        width="100%"
-        display="flex"
-        paddingBottom="md"
-        alignItems="baseline"
-        justifyContent="space-between"
-        title="Speed Assessment"
-      >
+    <BasePage spacing="md" width="100%" minW={0} maxW="100%">
+      <BasePageTitle showGoBack started={started} width="100%" minW={0} paddingBottom="md" title="Speed Assessment">
         <Timer time={time} px={0} />
       </BasePageTitle>
       {!started && <SpeedReadTestSettings essay={essay} isLoading={isLoading} onStart={onStartTest} />}

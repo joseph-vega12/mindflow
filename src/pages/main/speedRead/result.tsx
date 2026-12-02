@@ -103,32 +103,24 @@ export const SpeedReadResult: FC<{}> = () => {
   }, [essayQuery]);
 
   return (
-    <BasePage width="100%" spacing="sm">
-      <BasePageTitle
-        showGoBack
-        width="100%"
-        display="flex"
-        paddingBottom="md"
-        alignItems="baseline"
-        justifyContent="space-between"
-        title="Speed Read Test"
-      ></BasePageTitle>
+    <BasePage width="100%" minW={0} maxW="100%" spacing="sm">
+      <BasePageTitle showGoBack width="100%" minW={0} paddingBottom="md" title="Speed Read Test" />
       {essayResultQuery.data && (
         <>
-          <Box display="flex" flexDir="column" alignItems="center">
-            <Heading textStyle="title-with-border-bottom" mb={4}>
+          <Box display="flex" flexDir="column" alignItems="center" w="100%" minW={0} px={{ base: 1, md: 0 }}>
+            <Heading textStyle="title-with-border-bottom" mb={4} fontSize={{ base: 'lg', md: 'xl' }}>
               Results
             </Heading>
 
-            <Heading fontSize="xl">Your Score</Heading>
+            <Heading fontSize={{ base: 'md', md: 'xl' }}>Your Score</Heading>
 
             <Box my={4}>
               <CircularProgress value={totalOfCorrectQuestion ?? 0} color="green.400" size="100px" max={3}>
                 <CircularProgressLabel max={3}>{totalOfCorrectQuestion ?? 0}</CircularProgressLabel>
               </CircularProgress>
             </Box>
-            <Box my={4}>
-              <Text as="span" pl={1} color="black" fontWeight="400">
+            <Box my={4} w="100%" minW={0} maxW="100%">
+              <Text as="span" pl={1} color="black" fontWeight="400" wordBreak="break-word">
                 {essayQuery.data?.name}
               </Text>
               <InfoDescription
@@ -141,7 +133,7 @@ export const SpeedReadResult: FC<{}> = () => {
             </Box>
           </Box>
           <Divider my={4} />
-          <Box width={{ lg: '70%', md: '100%' }} mx="auto">
+          <Box width={{ base: '100%', md: '100%', lg: '70%' }} maxW="100%" minW={0} mx="auto">
             <Box>
               <Accordion allowToggle bg="blue.100">
                 <AccordionItem>

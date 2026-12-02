@@ -11,6 +11,7 @@ import {
   NumberInputField as ChakraNumberInputField,
   NumberInputStepper as ChakraNumberInputStepper,
   Select as ChakraSelect,
+  SimpleGrid,
   Text as ChakraText
 } from '@chakra-ui/react';
 import React, { FC, useState } from 'react';
@@ -29,9 +30,13 @@ export const SpeedReadTestSettings: FC<Props> = ({ essay, isLoading = false, onS
   const [fontFamily, setFontFamily] = useState<string>('Roboto');
   const [fontSize, setFontSize] = useState<number>(16);
 
+  const fieldLabelProps = {
+    fontSize: { base: 'sm', md: 'md' } as const
+  };
+
   return (
-    <ChakraFlex height="100%" flexDirection="column">
-      <ChakraFlex flexDirection="column">
+    <ChakraFlex height="100%" flexDirection="column" w="100%" minW={0} maxW="100%">
+      <ChakraFlex flexDirection="column" minW={0}>
         {essay?.isCustom && (
           <Badge
             width="fit-content"
@@ -45,11 +50,18 @@ export const SpeedReadTestSettings: FC<Props> = ({ essay, isLoading = false, onS
             Custom text
           </Badge>
         )}
-        <ChakraFlex flexDirection="column">
-          <InfoDescription marginBottom="sm" label="Essay Title" description={essay?.name} isLoading={isLoading} />
-          <ChakraFlex marginBottom="sm">
+        <ChakraFlex flexDirection="column" minW={0}>
+          <InfoDescription
+            marginBottom="sm"
+            label="Essay Title"
+            description={essay?.name}
+            isLoading={isLoading}
+            fontSize={{ base: 'sm', md: 'md' }}
+            wordBreak="break-word"
+          />
+          <ChakraFlex marginBottom="sm" flexWrap="wrap" gap={{ base: 2, md: 0 }} minW={0}>
             <InfoDescription
-              marginRight="md"
+              marginRight={{ base: 0, md: 'md' }}
               label="Number of words"
               description={essay?.totalOfSentences}
               isLoading={isLoading}
@@ -61,8 +73,8 @@ export const SpeedReadTestSettings: FC<Props> = ({ essay, isLoading = false, onS
             <InfoDescription marginBottom="sm" label="Essay Author" description={essay?.author} isLoading={isLoading} />
           )}
           {essay?.source && (
-            <ChakraFlex>
-              <ChakraText color="gray.500" fontWeight="bolder">
+            <ChakraFlex minW={0}>
+              <ChakraText color="gray.500" fontWeight="bolder" wordBreak="break-word">
                 Essay Source:{' '}
                 <ChakraText
                   color="blue.500"
@@ -79,14 +91,24 @@ export const SpeedReadTestSettings: FC<Props> = ({ essay, isLoading = false, onS
           )}
         </ChakraFlex>
       </ChakraFlex>
-      <ChakraDivider marginY="lg" borderColor="gray.400" />
-      <ChakraFlex flexDirection="column">
-        <ChakraHeading marginBottom="md" textStyle="title-with-border-bottom" fontSize="md">
+      <ChakraDivider marginY={{ base: 'md', md: 'lg' }} borderColor="gray.400" />
+      <ChakraFlex flexDirection="column" minW={0}>
+        <ChakraHeading
+          marginBottom="md"
+          textStyle="title-with-border-bottom"
+          fontSize={{ base: 'sm', md: 'md' }}
+        >
           Set Your Settings
         </ChakraHeading>
-        <ChakraFlex width={{ lg: '50%', md: '80%' }}>
-          <ChakraFlex marginRight="md" flex="1" flexDirection="column">
-            <ChakraFormLabel>Font Family</ChakraFormLabel>
+        <SimpleGrid
+          columns={2}
+          spacing={{ base: 3, md: 0 }}
+          width={{ base: '100%', md: '80%', lg: '50%' }}
+          maxW="100%"
+          minW={0}
+        >
+          <ChakraFlex marginRight={{ base: 0, md: 'md' }} flex="1" flexDirection="column" minW={0}>
+            <ChakraFormLabel {...fieldLabelProps}>Font Family</ChakraFormLabel>
             <ChakraSelect
               borderRadius="sm"
               value={fontFamily}
@@ -98,8 +120,8 @@ export const SpeedReadTestSettings: FC<Props> = ({ essay, isLoading = false, onS
               <option value="Montserrat">Montserrat</option>
             </ChakraSelect>
           </ChakraFlex>
-          <ChakraFlex flexDirection="column">
-            <ChakraFormLabel>Font Size</ChakraFormLabel>
+          <ChakraFlex flexDirection="column" minW={0}>
+            <ChakraFormLabel {...fieldLabelProps}>Font Size</ChakraFormLabel>
             <ChakraNumberInput
               min={13}
               max={35}
@@ -114,24 +136,33 @@ export const SpeedReadTestSettings: FC<Props> = ({ essay, isLoading = false, onS
               </ChakraNumberInputStepper>
             </ChakraNumberInput>
           </ChakraFlex>
-        </ChakraFlex>
+        </SimpleGrid>
       </ChakraFlex>
-      <ChakraFlex marginY="lg" alignItems="center">
+      <ChakraFlex marginY={{ base: 'md', md: 'lg' }} alignItems="center" minW={0} gap={{ base: 3, md: 0 }}>
         <ChakraButton
           size="sm"
           color="white"
           paddingX="lg"
-          marginRight="md"
+          marginRight={{ base: 0, md: 'md' }}
           borderRadius="sm"
           colorScheme="blue"
+          flexShrink={0}
           onClick={() => onStart({ fontFamily, fontSize })}
         >
           Start
         </ChakraButton>
         <ChakraDivider borderColor="gray.400" />
       </ChakraFlex>
-      <ChakraFlex justifyContent="center">
-        <ChakraText width="80%" fontFamily={fontFamily} fontSize={fontSize} style={{ textIndent: '30px' }}>
+      <ChakraFlex justifyContent="center" w="100%" minW={0} px={{ base: 1, md: 0 }}>
+        <ChakraText
+          width={{ base: '100%', md: '80%' }}
+          maxW="100%"
+          minW={0}
+          fontFamily={fontFamily}
+          fontSize={{ base: Math.min(fontSize, 18), md: fontSize }}
+          style={{ textIndent: '30px' }}
+          wordBreak="break-word"
+        >
           Sometimes, an admissions or certification test can feel like a “life or death” situation if you have your
           heart set on going to school or being granted the "right" to perform as a professional in your field, such as
           with the medical boards or the BAR exam. You also may have reasonable concerns about taking the a test now,
