@@ -11,6 +11,7 @@ import {
 import { useQuery } from 'react-query';
 
 import { Icon } from 'components/common';
+import { DateRangeFacet } from 'components/Pages/Owner/FacetFilter';
 import { Lead, LeadDocumentWithId } from 'types';
 
 import { LeadsPanelListing } from 'components/Pages/Owner/OwnerLeadsPanel';
@@ -160,8 +161,8 @@ export const OwnerLeadsPanel: FC = () => {
       <ChakraText marginBottom="md" color="blue.500">
         Leads that came from the Free Test page
       </ChakraText>
-      {/* Below xl the toolbar wraps: search + dates + export on one line (stacked on phones), the archive/delete
-          buttons on the next. From xl it is the same single row as before. */}
+      {/* Below xl it matches the Students filters: search full width, then a compact date button + export, then the
+          archive/delete buttons (small, wrapping). From xl it is the same single row as before. */}
       <ChakraFlex
         marginBottom="md"
         justifyContent="space-between"
@@ -171,15 +172,15 @@ export const OwnerLeadsPanel: FC = () => {
         minW={{ base: 0, xl: 'auto' }}
       >
         <ChakraFlex
-          alignItems={{ base: 'stretch', md: 'center' }}
-          flexDirection={{ base: 'column', md: 'row' }}
-          rowGap={{ base: 3, md: 0 }}
+          alignItems={{ base: 'stretch', xl: 'center' }}
+          flexDirection={{ base: 'column', xl: 'row' }}
+          rowGap={{ base: 3, xl: 0 }}
           w={{ base: '100%', xl: 'auto' }}
           minW={{ base: 0, xl: 'auto' }}
         >
-          <ChakraInputGroup width={{ base: '100%', md: '340px' }}
+          <ChakraInputGroup width={{ base: '100%', xl: '340px' }}
             flexShrink={{ base: 0, xl: 1 }}
-            marginRight={{ base: 0, md: 'md' }}>
+            marginRight={{ base: 0, xl: 'md' }}>
             <ChakraInput
               placeholder="Search Lead"
               borderRadius="sm"
@@ -190,7 +191,21 @@ export const OwnerLeadsPanel: FC = () => {
               <Icon size="sm" borderColor="gray.500" name="search" />
             </ChakraInputRightElement>
           </ChakraInputGroup>
-          <ChakraFlex minWidth="0px">
+          <ChakraFlex display={{ base: 'flex', xl: 'none' }} gap={2} alignItems="center">
+            <DateRangeFacet
+              label="Date"
+              start={startDate}
+              end={endDate}
+              onChange={(start, end) => {
+                setStartDate(start);
+                setEndDate(end);
+              }}
+            />
+            <ChakraButton size="sm" colorScheme="green" aria-label="Export leads" onClick={() => handleExportLeads()}>
+              <Icon name="export" />
+            </ChakraButton>
+          </ChakraFlex>
+          <ChakraFlex minWidth="0px" display={{ base: 'none', xl: 'flex' }}>
             <ChakraInput
               type="date"
               name="startDate"
@@ -215,12 +230,13 @@ export const OwnerLeadsPanel: FC = () => {
             </ChakraButton>
           </ChakraFlex>
         </ChakraFlex>
-        <ChakraFlex flexWrap={{ base: 'wrap', xl: 'nowrap' }} rowGap={{ base: 3, xl: 0 }}>
-          <ChakraButton marginRight="md" onClick={() => setShowArchived(!showArchived)}>
+        <ChakraFlex flexWrap={{ base: 'wrap', xl: 'nowrap' }} rowGap={{ base: 2, xl: 0 }}>
+          <ChakraButton size={{ base: 'sm', xl: 'md' }} marginRight={{ base: 2, xl: 'md' }} onClick={() => setShowArchived(!showArchived)}>
             Show {showArchived ? 'unarchived' : 'archived'}
           </ChakraButton>
           <ChakraButton
-            marginRight="md"
+            size={{ base: 'sm', xl: 'md' }}
+            marginRight={{ base: 2, xl: 'md' }}
             colorScheme="blue"
             rightIcon={<Icon name="not-allowed" />}
             isLoading={isUpdating}
@@ -230,6 +246,7 @@ export const OwnerLeadsPanel: FC = () => {
             {showArchived ? 'Unarchive' : 'Archive'} ({selectedLeads?.length}) leads
           </ChakraButton>
           <ChakraButton
+            size={{ base: 'sm', xl: 'md' }}
             colorScheme="red"
             rightIcon={<Icon name="not-allowed" />}
             isLoading={isDeleting}

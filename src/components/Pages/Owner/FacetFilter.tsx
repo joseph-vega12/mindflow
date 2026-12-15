@@ -6,6 +6,7 @@ import {
   Button,
   Checkbox,
   Divider,
+  Input,
   Popover,
   PopoverBody,
   PopoverContent,
@@ -112,6 +113,69 @@ export const FacetFilter: FC<FacetFilterProps> = ({ label, options, value, onCha
                   {single ? 'Clear filter' : 'Clear filters'}
                 </Button>
               </Box>
+            </PopoverFooter>
+          )}
+        </PopoverContent>
+      </Portal>
+    </Popover>
+  );
+};
+
+interface DateRangeFacetProps {
+  label: string;
+  start?: string;
+  end?: string;
+  onChange: (start: string, end: string) => void;
+}
+
+/** Same compact button for a From / To date range (yyyy-mm-dd strings); the button shows the range once set. */
+export const DateRangeFacet: FC<DateRangeFacetProps> = ({ label, start = '', end = '', onChange }) => {
+  const isSet = Boolean(start || end);
+
+  return (
+    <Popover placement="bottom-start" isLazy>
+      <PopoverTrigger>
+        <Button
+          size="sm"
+          variant="outline"
+          borderStyle="dashed"
+          borderColor="gray.300"
+          color="blue.500"
+          fontWeight="semibold"
+          leftIcon={<MdAddCircleOutline size={16} />}
+          maxW="100%"
+          minW={0}
+        >
+          <Text as="span" isTruncated>
+            {label}
+          </Text>
+          {isSet && (
+            <>
+              <Divider orientation="vertical" h="16px" mx={2} borderColor="gray.300" />
+              <Badge colorScheme="blue" variant="subtle" borderRadius="sm" textTransform="none" fontWeight="semibold">
+                {start || '…'} – {end || '…'}
+              </Badge>
+            </>
+          )}
+        </Button>
+      </PopoverTrigger>
+      <Portal>
+        <PopoverContent w="260px" maxW="calc(100vw - 2rem)" boxShadow="lg" _focus={{ boxShadow: 'lg' }}>
+          <PopoverBody>
+            <Text fontSize="sm" color="gray.500" mb={1}>
+              From
+            </Text>
+            <Input type="date" size="sm" mb={3} value={start} onChange={(e) => onChange(e.target.value, end)} />
+            <Text fontSize="sm" color="gray.500" mb={1}>
+              To
+            </Text>
+            <Input type="date" size="sm" value={end} onChange={(e) => onChange(start, e.target.value)} />
+          </PopoverBody>
+          {isSet && (
+            <PopoverFooter p={1}>
+              <Button size="sm" variant="ghost" w="100%" onClick={() => onChange('', '')}>
+                Clear filter
+              </Button>
             </PopoverFooter>
           )}
         </PopoverContent>

@@ -250,12 +250,14 @@ export const OwnerLicensePanel: FC = () => {
   }, [licensesQuery.data, showExpired, searchInput]);
 
   // Toolbar buttons: full width on phones, filling their row on large phones, natural width from md.
-  const toolbarButtonFlex = { base: '1 1 100%', sm: '1 1 auto', md: '0 0 auto' };
+  // Below xl the buttons are small and only as wide as their text (like the Leads toolbar), wrapping as needed.
+  const toolbarButtonFlex = '0 0 auto';
+  const toolbarButtonSize = { base: 'sm', xl: 'md' };
 
   return (
     <ChakraFlex flexDirection="column">
       {/* Search + 4 buttons only fit on one line from ~1400px. Narrower, the buttons wrap under the search
-          (phones: stacked, full width); on wide desktops the row is unchanged. */}
+          (below xl: small buttons, like the Leads toolbar); on wide desktops the row is unchanged. */}
       <ChakraFlex
         marginBottom="md"
         alignItems={{ base: 'stretch', md: 'center' }}
@@ -277,11 +279,12 @@ export const OwnerLicensePanel: FC = () => {
             </ChakraInputRightElement>
           </ChakraInputGroup>
         </ChakraFlex>
-        <ChakraFlex gridGap={{ base: 'sm', md: 'md' }} flexWrap="wrap" minW={0}>
+        <ChakraFlex gridGap={{ base: 2, xl: 'md' }} flexWrap="wrap" minW={0}>
           <ChakraButton
             borderRadius="sm"
             colorScheme="gray"
             flex={toolbarButtonFlex}
+            size={toolbarButtonSize}
             onClick={() => setShowExpired(!showExpired)}
           >
             Show {showExpired ? 'Active' : 'Expired'}
@@ -291,6 +294,7 @@ export const OwnerLicensePanel: FC = () => {
             colorScheme="green"
             leftIcon={<Icon name="export" />}
             flex={toolbarButtonFlex}
+            size={toolbarButtonSize}
             onClick={exportLicenses}
           >
             Export licenses
@@ -300,6 +304,7 @@ export const OwnerLicensePanel: FC = () => {
             colorScheme="blue"
             leftIcon={<Icon name="small-add" />}
             flex={toolbarButtonFlex}
+            size={toolbarButtonSize}
             onClick={() => batchModalDisclosure.onOpen()}
           >
             Create multiple licenses
@@ -308,6 +313,7 @@ export const OwnerLicensePanel: FC = () => {
             colorScheme="red"
             rightIcon={<Icon name="not-allowed" />}
             flex={toolbarButtonFlex}
+            size={toolbarButtonSize}
             isLoading={isDeleting}
             isDisabled={!selectedLicenses?.length}
             onClick={() => handleSelectedLicenseDelete()}

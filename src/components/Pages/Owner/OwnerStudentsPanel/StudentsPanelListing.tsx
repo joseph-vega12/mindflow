@@ -6,6 +6,7 @@ import {
   Box as ChakraBox,
   Button as ChakraButton,
   Flex as ChakraFlex,
+  Grid as ChakraGrid,
   Text as ChakraText
 } from '@chakra-ui/react';
 
@@ -25,6 +26,18 @@ const Nowrap: FC<{ children: ReactNode }> = ({ children }) => (
   </ChakraBox>
 );
 
+// Phones: one desktop column as a "label over value" cell of the grid under the student's name.
+const PhoneField: FC<{ label: string; children: ReactNode }> = ({ label, children }) => (
+  <ChakraBox minW={0}>
+    <ChakraText fontSize="xs" color="gray.500" isTruncated>
+      {label}
+    </ChakraText>
+    <ChakraBox fontSize="sm" isTruncated>
+      {children}
+    </ChakraBox>
+  </ChakraBox>
+);
+
 interface Props {
   students: UserDetailsWithId[];
   isLoading: boolean;
@@ -35,6 +48,23 @@ export const StudentsPanelListing: FC<Props> = ({ students, isLoading }) => {
   const showCleverOnly = useFormContext()?.watch?.('showCleverStudents') === true;
 
   const getTableColumns = useMemo(() => {
+    const renderAction = (row: UserDetailsWithId) => (
+      <ChakraButton
+        width="40px"
+        height="40px"
+        minW="40px"
+        justifyContent="center"
+        alignItems="center"
+        borderRadius="full"
+        color="white"
+        boxShadow="base"
+        background="green.500"
+        onClick={() => navigate(`/owner/students/${row.id}`)}
+      >
+        <Icon size="sm" name="analytics" />
+      </ChakraButton>
+    );
+
     const baseColumns = [
       {
         width: '10%',
@@ -56,47 +86,76 @@ export const StudentsPanelListing: FC<Props> = ({ students, isLoading }) => {
             ? formatTimestamp(get(row, ['license', 'expirationDate']))
             : '-';
 
+          const blueValue = (value: ReactNode) => (
+            <ChakraText as="span" color="blue.500" fontWeight="bold">
+              {value}
+            </ChakraText>
+          );
+
           return (
-            <ChakraFlex gridGap="md" alignItems="center" minW={0}>
-              <ChakraAvatar size="sm" src={row.picture}>
-                <ChakraAvatarBadge bottom="25px" boxSize="0.8rem" bg="green.500" />
-              </ChakraAvatar>
-              <ChakraFlex flexDirection="column" minW={0} flex={{ base: 1, xl: 'initial' }}>
-                {/* Below xl: zero intrinsic width (but full column width) so a long name / Clever id truncates
-                    instead of pushing the table wider than the screen. */}
-                <ChakraText
-                  isTruncated
-                  color="gray.600"
-                  maxW={{ base: 0, xl: 'none' }}
-                  minW={{ base: '100%', xl: 'auto' }}
-                >
-                  {displayName || '—'}
-                </ChakraText>
-                {/* Values of the columns hidden below xl (and, in the first span, on phones) — see `responsiveTableSx`. */}
-                <ChakraText
-                  display={{ base: 'block', xl: 'none' }}
-                  fontSize="xs"
-                  color="gray.500"
-                  mt={0.5}
-                  whiteSpace="normal"
-                >
-                  <ChakraBox as="span" display={{ base: 'inline', md: 'none' }}>
-                    <Nowrap>Level {row.level ?? '-'}</Nowrap>&nbsp;· <Nowrap>{row.testType ?? '-'}</Nowrap>&nbsp;·{' '}
-                    <Nowrap>Best Speed {bestSpeed}</Nowrap>&nbsp;· <Nowrap>Last seen {lastSeen}</Nowrap>&nbsp;·{' '}
-                  </ChakraBox>
-                  {showCleverOnly && (
-                    <>
-                      <ChakraBox as="span" wordBreak="break-all">
-                        District ID {row.schoolName ?? '—'}
-                      </ChakraBox>
-                      &nbsp;·{' '}
-                    </>
-                  )}
-                  <Nowrap>1st Speed {firstSpeed}</Nowrap>&nbsp;· <Nowrap>Avg. Speed {averageSpeed}</Nowrap>&nbsp;·{' '}
-                  <Nowrap>Start {startDate}</Nowrap>&nbsp;· <Nowrap>Exp. {expirationDate}</Nowrap>
-                </ChakraText>
+            // The table wraps each cell in a flex row; on phones this box fills it so the grid spans the row.
+            <ChakraBox minW={0} flex={{ base: 1, md: 'initial' }}>
+              <ChakraFlex gridGap="md" alignItems="center" minW={0}>
+                <ChakraAvatar size="sm" src={row.picture}>
+                  <ChakraAvatarBadge bottom="25px" boxSize="0.8rem" bg="green.500" />
+                </ChakraAvatar>
+                <ChakraFlex flexDirection="column" minW={0} flex={{ base: 1, xl: 'initial' }}>
+                  {/* Below xl: zero intrinsic width (but full column width) so a long name / Clever id truncates
+                      instead of pushing the table wider than the screen. */}
+                  <ChakraText
+                    isTruncated
+                    color="gray.600"
+                    maxW={{ base: 0, xl: 'none' }}
+                    minW={{ base: '100%', xl: 'auto' }}
+                  >
+                    {displayName || '—'}
+                  </ChakraText>
+                  {/* Tablets / small laptops (md–xl): values of the columns hidden there, as a small grey line. */}
+                  <ChakraText
+                    display={{ base: 'none', md: 'block', xl: 'none' }}
+                    fontSize="xs"
+                    color="gray.500"
+                    mt={0.5}
+                    whiteSpace="normal"
+                  >
+                    {showCleverOnly && (
+                      <>
+                        <ChakraBox as="span" wordBreak="break-all">
+                          District ID {row.schoolName ?? '—'}
+                        </ChakraBox>
+                        &nbsp;·{' '}
+                      </>
+                    )}
+                    <Nowrap>1st Speed {firstSpeed}</Nowrap>&nbsp;· <Nowrap>Avg. Speed {averageSpeed}</Nowrap>&nbsp;·{' '}
+                    <Nowrap>Start {startDate}</Nowrap>&nbsp;· <Nowrap>Exp. {expirationDate}</Nowrap>
+                  </ChakraText>
+                </ChakraFlex>
+                {/* Phones: the Action column is hidden, so its button sits at the end of the name row. */}
+                <ChakraBox display={{ base: 'block', md: 'none' }}>{renderAction(row)}</ChakraBox>
               </ChakraFlex>
-            </ChakraFlex>
+              {/* Phones: the tablet table's columns, labelled, in one compact row under the name. The other values
+                  are on the student's page (the action button). */}
+              <ChakraGrid
+                display={{ base: 'grid', md: 'none' }}
+                gridTemplateColumns={`${showCleverOnly ? 'minmax(0, 1.2fr) ' : ''}minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr)`}
+                columnGap={2}
+                mt={2}
+              >
+                {showCleverOnly && <PhoneField label="District ID">{row.schoolName ?? '—'}</PhoneField>}
+                <PhoneField label="Level">
+                  <ChakraText as="span" fontWeight="bold" color="orange.500">
+                    {row.level ?? '-'}
+                  </ChakraText>
+                </PhoneField>
+                <PhoneField label="Program">
+                  <ChakraText as="span" color="gray.600">
+                    {row.testType ?? '-'}
+                  </ChakraText>
+                </PhoneField>
+                <PhoneField label="Best Speed">{blueValue(bestSpeed)}</PhoneField>
+                <PhoneField label="Last seen">{blueValue(lastSeen)}</PhoneField>
+              </ChakraGrid>
+            </ChakraBox>
           );
         }
       },
@@ -191,19 +250,7 @@ export const StudentsPanelListing: FC<Props> = ({ students, isLoading }) => {
         id: 'action',
         accessor: (row: UserDetailsWithId) => (
           <ChakraFlex alignItems="center" justifyContent="center">
-            <ChakraButton
-              width="40px"
-              height="40px"
-              justifyContent="center"
-              alignItems="center"
-              borderRadius="full"
-              color="white"
-              boxShadow="base"
-              background="green.500"
-              onClick={() => navigate(`/owner/students/${row.id}`)}
-            >
-              <Icon size="sm" name="analytics" />
-            </ChakraButton>
+            {renderAction(row)}
           </ChakraFlex>
         )
       }
@@ -214,7 +261,7 @@ export const StudentsPanelListing: FC<Props> = ({ students, isLoading }) => {
   // Same table on every size; below xl the lesser columns are hidden with CSS and their values are shown as a
   // small grey line under the student's name instead (CSS rather than a JS breakpoint so it follows live resizes).
   //  - tablets / small laptops (< xl): Student, Level, Program, Best Speed, Last seen, Action
-  //  - phones (< md): Student, Action
+  //  - phones (< md): Student only — the action button and a labelled grid of all the columns are inside it
   // Selectors are built from the column ids because the Clever view inserts "District ID" as the 2nd column.
   const responsiveTableSx = useMemo(() => {
     const ids = getTableColumns.map((column) => column.id);
@@ -231,8 +278,10 @@ export const StudentsPanelListing: FC<Props> = ({ students, isLoading }) => {
         'th:first-of-type, td:first-of-type': { width: 'auto', minWidth: 0 }
       },
       '@media screen and (max-width: 47.99em)': {
-        [selectorFor(['level', 'program', 'bestSepeed', 'lastSeen'])]: { display: 'none' },
-        'th:last-of-type, td:last-of-type': { width: '76px', minWidth: 0 }
+        [selectorFor(['level', 'program', 'bestSepeed', 'lastSeen', 'action'])]: { display: 'none' },
+        // The shared table is display:block, so its rows only grow as wide as their content; with the single
+        // Student column that left the list half-width on wider phones. A real full-width table fixes that.
+        table: { display: 'table', width: '100%' }
       }
     };
   }, [getTableColumns]);

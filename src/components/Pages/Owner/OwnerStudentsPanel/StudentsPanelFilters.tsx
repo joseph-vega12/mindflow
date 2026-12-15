@@ -16,7 +16,7 @@ import { useFormContext } from 'react-hook-form';
 import { testTypeOptions, UserDetails, UserDetailsWithId, whereDidYouHearAboutUsOptions } from 'types';
 
 import { Icon } from 'components/common';
-import { FacetFilter, FacetOption } from 'components/Pages/Owner/FacetFilter';
+import { DateRangeFacet, FacetFilter, FacetOption } from 'components/Pages/Owner/FacetFilter';
 
 interface Props {
   students: UserDetailsWithId[];
@@ -27,6 +27,10 @@ interface Props {
 export const StudentsPanelFilters: FC<Props> = ({ students, uniqueDistrictIds = [], showCleverOnly = false }) => {
   const form = useFormContext();
   const filterDifficultLevels = ['adult', 'college', 'high_school', 'middle_school'];
+
+  const districtOptions: FacetOption[] = uniqueDistrictIds.map((id) => ({ value: id, label: id }));
+  const lastSeenStart: string = form.watch('cleverLastSeenStart') || '';
+  const lastSeenEnd: string = form.watch('cleverLastSeenEnd') || '';
 
   const studentFacets: { name: string; label: string; options: FacetOption[] }[] = [
     { name: 'difficultLevel', label: 'Level', options: filterDifficultLevels.map((value) => ({ value, label: value })) },
@@ -97,6 +101,27 @@ export const StudentsPanelFilters: FC<Props> = ({ students, uniqueDistrictIds = 
 
         {/* Below xl (not Clever view): Level, Test and From as compact filter buttons in one row, each opening a
             short pick-one list. They set the same form fields as the dropdowns, which are the desktop (xl+) row. */}
+        {/* Clever view, below xl: District ID as a pick-one button and Last seen as a button opening the two dates. */}
+        {showCleverOnly && (
+          <ChakraFlex display={{ base: 'flex', xl: 'none' }} flexWrap="wrap" gap={2} marginBottom="md">
+            <FacetFilter
+              single
+              label="District ID"
+              options={districtOptions}
+              value={districtOptions.filter(({ value }) => value === form.watch('districtIdFilter'))}
+              onChange={(picked) => form.setValue('districtIdFilter', picked[0]?.value ?? '', { shouldDirty: true })}
+            />
+            <DateRangeFacet
+              label="Last seen"
+              start={lastSeenStart}
+              end={lastSeenEnd}
+              onChange={(start, end) => {
+                form.setValue('cleverLastSeenStart', start, { shouldDirty: true });
+                form.setValue('cleverLastSeenEnd', end, { shouldDirty: true });
+              }}
+            />
+          </ChakraFlex>
+        )}
         {!showCleverOnly && (
           <ChakraFlex display={{ base: 'flex', xl: 'none' }} flexWrap="wrap" gap={2} marginBottom="md">
             {studentFacets.map(({ name, label, options }) => (
@@ -113,7 +138,7 @@ export const StudentsPanelFilters: FC<Props> = ({ students, uniqueDistrictIds = 
         )}
 
         {showCleverOnly ? (
-          <>
+          <ChakraFlex display={{ base: 'none', xl: 'flex' }} width="100%" gridColumnGap="md">
             <ChakraInputGroup marginBottom="md">
               <ChakraInputLeftAddon
                 width="100px"
@@ -164,7 +189,7 @@ export const StudentsPanelFilters: FC<Props> = ({ students, uniqueDistrictIds = 
                 />
               </ChakraFlex>
             </ChakraInputGroup>
-          </>
+          </ChakraFlex>
         ) : (
           <ChakraFlex display={{ base: 'none', xl: 'flex' }} width="100%" gridColumnGap="md">
             <ChakraInputGroup marginBottom="md">
