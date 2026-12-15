@@ -42,10 +42,41 @@ export const TextsTable: FC<Props> = ({ data, isLoading }) => {
         minWidth: '240px',
         allowWrap: true,
         accessor: (row: EssayOrCustomEssayDocumentWithId) => {
+          const textResult = getTextResults(row.id);
+          // Values of the columns hidden on smaller screens, as a small line under the name (see `responsiveTableSx`):
+          // phones (< md) show all of them; tablets/small laptops (md–xl) only Level and Date.
+          const details: { text: string; display: Record<string, string> }[] = [
+            {
+              // @ts-ignore
+              text: row.isCustom ? 'Custom' : `Level ${row.difficult ?? '-'}`,
+              display: { base: 'inline', xl: 'none' }
+            },
+            ...(textResult
+              ? [
+                  {
+                    text: `${Math.floor(textResult.wordSpeed ?? 0)} WPM`,
+                    display: { base: 'inline', md: 'none' }
+                  },
+                  { text: `${textResult.comprehension} comprehension`, display: { base: 'inline', md: 'none' } },
+                  { text: formatTimestamp(textResult.timestamp), display: { base: 'inline', xl: 'none' } }
+                ]
+              : [])
+          ];
+
           return (
-            <Text whiteSpace="normal" wordBreak="break-word">
-              {row.name}
-            </Text>
+            <Box display="flex" flexDirection="column" minW={0}>
+              <Text whiteSpace="normal" wordBreak="break-word" fontSize={{ base: 'sm', md: 'inherit' }}>
+                {row.name}
+              </Text>
+              <Text display={{ base: 'block', xl: 'none' }} fontSize="xs" color="gray.500" mt={0.5} whiteSpace="normal">
+                {details.map(({ text, display }, index) => (
+                  <Box as="span" key={text} display={display}>
+                    {index > 0 ? ' · ' : ''}
+                    {text}
+                  </Box>
+                ))}
+              </Text>
+            </Box>
           );
         }
       },
@@ -142,8 +173,24 @@ export const TextsTable: FC<Props> = ({ data, isLoading }) => {
     [data, speedTestsResults, blockedTests]
   );
 
+  // The six columns only fit from xl (1280px); below that they pushed the action button off-screen behind a
+  // sideways scroll. Same table, fewer columns; the hidden values sit under the name (see the Name column).
+  //  - phones (< md): Name + Action
+  //  - tablets / small laptops (md–xl): Name, Word Speed, Comprehension, Action (Difficulty + Date hidden)
+  // CSS rather than a JS breakpoint so it follows live resizes/rotation.
+  const responsiveTableSx = {
+    '@media screen and (max-width: 79.99em)': {
+      'th:nth-of-type(2), td:nth-of-type(2), th:nth-of-type(5), td:nth-of-type(5)': { display: 'none' },
+      'th:first-of-type, td:first-of-type': { width: 'auto', minWidth: 0 }
+    },
+    '@media screen and (max-width: 47.99em)': {
+      'th:nth-of-type(3), td:nth-of-type(3), th:nth-of-type(4), td:nth-of-type(4)': { display: 'none' },
+      'th:last-of-type, td:last-of-type': { width: '150px', minWidth: 0 }
+    }
+  };
+
   return (
-    <Box w="100%" minW={0} overflowX="auto">
+    <Box w="100%" minW={0} overflowX="auto" sx={responsiveTableSx}>
       {/* @ts-ignore */}
       <Table data={data ?? []} columns={columns} isLoading={isLoading} />
     </Box>

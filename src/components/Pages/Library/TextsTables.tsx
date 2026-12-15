@@ -36,6 +36,9 @@ export const TextsTable: FC<TextsTableProps> = ({ data, isLoading }) => {
     };
   };
 
+  // Phones (< md): the 4 columns don't fit, which pushed "Activities" off-screen behind a sideways scroll.
+  // Same table, but Level and WPM columns are hidden with CSS (see `phoneTableSx`) and shown as a small
+  // line under the name instead. CSS rather than a JS breakpoint so it follows live resizes/rotation.
   const getTableColumns = useMemo(
     () => [
       {
@@ -44,10 +47,18 @@ export const TextsTable: FC<TextsTableProps> = ({ data, isLoading }) => {
         minWidth: '240px',
         allowWrap: true,
         accessor: (row: EssayDocumentWithId) => {
+          const avgWpm = getProgress(row.id).avgWpm;
+
           return (
-            <Text whiteSpace="normal" wordBreak="break-word">
-              {row.name}
-            </Text>
+            <Box display="flex" flexDirection="column" minW={0}>
+              <Text whiteSpace="normal" wordBreak="break-word" fontSize={{ base: 'sm', md: 'inherit' }}>
+                {row.name}
+              </Text>
+              <Text display={{ base: 'block', md: 'none' }} fontSize="xs" color="gray.500" mt={0.5} whiteSpace="normal">
+                Level {row.difficult ?? '-'}
+                {typeof avgWpm === 'number' ? ` · ${Math.round(avgWpm)} WPM` : ''}
+              </Text>
+            </Box>
           );
         }
       },
@@ -58,7 +69,19 @@ export const TextsTable: FC<TextsTableProps> = ({ data, isLoading }) => {
         minWidth: '100px'
       },
       {
-        Header: 'Average words per minute(WPM)',
+        id: 'avgWpm',
+        // Tablets and small laptops (below xl): the long header doesn't wrap and pushed "Action" off-screen,
+        // so a short label shows there. From xl (1280px) the full header fits.
+        Header: (
+          <>
+            <Box as="span" display={{ base: 'inline', xl: 'none' }}>
+              Avg. WPM
+            </Box>
+            <Box as="span" display={{ base: 'none', xl: 'inline' }}>
+              Average words per minute(WPM)
+            </Box>
+          </>
+        ),
         width: '20%',
         minWidth: '120px',
         accessor: (row: EssayDocumentWithId) => {
@@ -83,7 +106,7 @@ export const TextsTable: FC<TextsTableProps> = ({ data, isLoading }) => {
               >
                 Activities
               </Button>
-              <Text as="span" fontSize="sm" fontWeight="thin" color="gray.600" pl={1}>
+              <Text as="span" fontSize="sm" fontWeight="thin" color="gray.600" pl={{ base: 0, md: 1 }}>
                 {done}/{total}
               </Text>
             </Grid>
@@ -94,8 +117,17 @@ export const TextsTable: FC<TextsTableProps> = ({ data, isLoading }) => {
     [testResultList]
   );
 
+  // Phones: hide Level + WPM columns, let Name take the space and give Action a fixed width.
+  const phoneTableSx = {
+    '@media screen and (max-width: 47.99em)': {
+      'th:nth-of-type(2), td:nth-of-type(2), th:nth-of-type(3), td:nth-of-type(3)': { display: 'none' },
+      'th:first-of-type, td:first-of-type': { width: 'auto', minWidth: 0 },
+      'th:last-of-type, td:last-of-type': { width: '132px', minWidth: 0 }
+    }
+  };
+
   return (
-    <Box w="100%" minW={0} overflowX="auto">
+    <Box w="100%" minW={0} overflowX="auto" sx={phoneTableSx}>
       {/* @ts-ignore */}
       <Table data={data ?? []} columns={getTableColumns} isLoading={isLoading} />
     </Box>

@@ -78,12 +78,32 @@ export const UploadCustomEssayModal: FC<Props> = ({ isOpen, onClose, onOpen }) =
   return (
     <ChakraModal size="2xl" scrollBehavior="inside" isOpen={isOpen} isCentered onClose={onClose}>
       <ChakraModalOverlay />
-      <ChakraModalContent borderRadius="sm">
-        <ChakraModalHeader color="blue.500" borderBottom="sm" borderBottomColor="gray.300" fontWeight="bold">
+      {/* Below lg keep a 16px gutter each side and cap the height to the viewport so the body scrolls
+          inside the dialog; from lg up it is the same centred 2xl dialog as before. */}
+      <ChakraModalContent
+        borderRadius="sm"
+        mx={{ base: 4, lg: 'auto' }}
+        w={{ base: 'calc(100% - 2rem)', lg: '100%' }}
+        maxH={{ base: 'calc(100dvh - 2rem)', lg: 'calc(100% - 7.5rem)' }}
+        my={{ base: 4, lg: 'auto' }}
+        minW={0}
+      >
+        <ChakraModalHeader
+          color="blue.500"
+          borderBottom="sm"
+          borderBottomColor="gray.300"
+          fontWeight="bold"
+          fontSize={{ base: 'lg', md: 'xl' }}
+          pl={{ base: 4, md: 6 }}
+          pr={{ base: 12, lg: 6 }}
+          wordBreak="break-word"
+        >
           Upload your custom text
         </ChakraModalHeader>
         <ChakraModalCloseButton
           mt={1}
+          w={{ base: 10, lg: 8 }}
+          h={{ base: 10, lg: 8 }}
           background="transparent"
           border="none"
           outline="none"
@@ -92,7 +112,7 @@ export const UploadCustomEssayModal: FC<Props> = ({ isOpen, onClose, onOpen }) =
           cursor="pointer"
           onClick={onClose}
         />
-        <ChakraModalBody py={6} overflow="auto">
+        <ChakraModalBody py={{ base: 4, md: 6 }} px={{ base: 4, md: 6 }} overflow="auto" minW={0}>
           <ChakraFlex flexDirection="column">
             <ChakraFormLabel>Text Name</ChakraFormLabel>
             <ChakraInput
@@ -137,7 +157,7 @@ export const UploadCustomEssayModal: FC<Props> = ({ isOpen, onClose, onOpen }) =
               />
             </ChakraFlex>
           </ChakraFlex>
-          <ChakraFlex flexDirection="column">
+          <ChakraFlex flexDirection="column" minW={0} maxW="100%">
             <ChakraFormLabel fontSize="md">Text</ChakraFormLabel>
             <HtmlEditor
               textHtml=""
@@ -151,9 +171,10 @@ export const UploadCustomEssayModal: FC<Props> = ({ isOpen, onClose, onOpen }) =
             />
           </ChakraFlex>
         </ChakraModalBody>
-        <ChakraModalFooter borderTop="sm" borderTopColor="gray.300">
+        <ChakraModalFooter borderTop="sm" borderTopColor="gray.300" px={{ base: 4, md: 6 }}>
           <ChakraButton
             borderRadius="sm"
+            w={{ base: '100%', sm: 'auto' }}
             colorScheme="blue"
             isDisabled={!isValidForm}
             isLoading={isLoading}
