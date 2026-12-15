@@ -797,15 +797,19 @@ export const ReportsMainPanel: FC = () => {
   }, [studentsQuery.data]);
 
   return (
-    <ChakraGrid height="100%" gridRowGap="md" gridColumnGap="md" gridTemplateColumns="300px 1fr 1fr">
+    <ChakraGrid height="100%" gridRowGap="md" gridColumnGap="md" gridTemplateColumns={{ base: 'minmax(0, 1fr)', xl: '300px 1fr 1fr' }}
+      minW={0}
+    >
+      {/* Below xl (1280px) the 300px + 2-column layout doesn't fit: sections stack full width. */}
       <ChakraFlex flexDirection="column">
         <ReportsPanelFilters selectedDates={selectedDates} setSelectedDates={handleSelectedDates} />
       </ChakraFlex>
       <ChakraGrid
         gridRowGap="md"
         gridColumnGap="md"
-        gridColumn={{ lg: '2/3', md: '1/4' }}
-        gridTemplateColumns="repeat(2, 1fr)"
+        gridColumn={{ base: '1 / -1', xl: '2/3' }}
+        gridTemplateColumns="repeat(2, minmax(0, 1fr))"
+        minW={0}
       >
         <AverageCard
           width="100%"
@@ -867,7 +871,7 @@ export const ReportsMainPanel: FC = () => {
       <BaseCard
         background="linear-gradient(180deg, #05314A 20.65%, #94D4D6 100%);"
         borderRadius={10}
-        width="fit-content"
+        width={{ base: '100%', xl: 'fit-content' }}
         title="Highest Speed reading improvement data"
         alignText="start"
         color="white"
@@ -875,11 +879,12 @@ export const ReportsMainPanel: FC = () => {
         <StudentReadingImprovementData data={highestSpeedImprovementData} />
       </BaseCard>
       <ChakraGrid
-        gridTemplateColumns={'490px 1fr'}
-        gridTemplateRows="repeat(2, 350px)"
-        gridColumn="1/4"
-        gridGap={8}
-        rowGap={6}
+        gridTemplateColumns={{ base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))', xl: '490px 1fr' }}
+        gridTemplateRows={{ base: 'none', xl: 'repeat(2, 350px)' }}
+        gridAutoRows={{ base: '300px', md: '350px' }}
+        gridColumn="1 / -1"
+        gridGap={{ base: 4, xl: 8 }}
+        rowGap={{ base: 4, xl: 6 }}
       >
         <TestTypeBarChart
           title="Highest reading speed score per test type"
@@ -902,7 +907,7 @@ export const ReportsMainPanel: FC = () => {
           compareSpeed={false}
         />
       </ChakraGrid>
-      <ChakraGrid gridTemplateColumns={'490px 1fr'} gridColumn="1/4" gridGap={8}>
+      <ChakraGrid gridTemplateColumns={{ base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))', xl: '490px 1fr' }} gridColumn="1 / -1" gridGap={{ base: 4, xl: 8 }}>
         <BusinessActivitiesResume
           title="Total of Activities completed"
           color="blue.500"
@@ -924,16 +929,22 @@ export const ReportsMainPanel: FC = () => {
           finishedVideos={averageVideosPerStudent}
         />
       </ChakraGrid>
-      <ChakraGrid gridTemplateColumns={'490px 1fr'} gridTemplateRows="500px" gridColumn="1/4" gridGap={8}>
+      <ChakraGrid
+        gridTemplateColumns={{ base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))', xl: '490px 1fr' }}
+        gridTemplateRows={{ base: 'none', xl: '500px' }}
+        gridColumn="1 / -1"
+        gridGap={{ base: 4, xl: 8 }}
+      >
         <BusinessStudentRanking title="Comprehension Ranking" data={sortedUsersByComprehensionRanking.slice(0, 8)} />
         <BusinessStudentRanking title="Speed Reading Ranking" data={sortedUsersBySpeedReadRanking.slice(0, 8)} />
       </ChakraGrid>
       <ChakraGrid
-        gridTemplateColumns={'600px 1fr'}
-        gridTemplateRows="repeat(1, 350px)"
-        gridColumn="1/4"
-        gridGap={8}
-        rowGap={6}
+        gridTemplateColumns={{ base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))', xl: '600px 1fr' }}
+        gridTemplateRows={{ base: 'none', xl: 'repeat(1, 350px)' }}
+        gridAutoRows={{ base: '300px', md: '350px' }}
+        gridColumn="1 / -1"
+        gridGap={{ base: 4, xl: 8 }}
+        rowGap={{ base: 4, xl: 6 }}
         mb={5}
       >
         <TestTypeBarChart title="Number of students per test type" data={studentsPerTestType} compareSpeed={true} />

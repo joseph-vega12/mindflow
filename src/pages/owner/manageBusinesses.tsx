@@ -133,8 +133,15 @@ export const OwnerManageBusinessesPanel: FC = () => {
 
   return (
     <ChakraFlex flexDirection="column">
-      <ChakraFlex marginBottom="md" justifyContent="space-between" alignItems="center">
-        <ChakraInputGroup width="340px">
+      {/* Phones: search and button stacked at full width; from md the row is unchanged. */}
+      <ChakraFlex
+        marginBottom="md"
+        justifyContent="space-between"
+        alignItems={{ base: 'stretch', md: 'center' }}
+        flexDirection={{ base: 'column', md: 'row' }}
+        gridGap={{ base: 'sm', md: 0 }}
+      >
+        <ChakraInputGroup width={{ base: '100%', md: '340px' }}>
           <ChakraInput
             placeholder="Search Business"
             borderRadius="sm"
@@ -150,7 +157,7 @@ export const OwnerManageBusinessesPanel: FC = () => {
           colorScheme="orange"
           leftIcon={<Icon name="invite" />}
           size="sm"
-          marginRight="sm"
+          marginRight={{ base: 0, md: 'sm' }}
           onClick={() => modalAddBusinessForm.onOpen()}
         >
           Add business user
@@ -163,16 +170,31 @@ export const OwnerManageBusinessesPanel: FC = () => {
         onToggleSwitch={(business) => handleEnablePurchase(business)}
         refetch={businessQuery.refetch}
       />
-      <ChakraModal isCentered size="lg" isOpen={modalDisclosure.isOpen} onClose={() => modalDisclosure.onClose()}>
+      <ChakraModal
+        isCentered
+        size="lg"
+        scrollBehavior="inside"
+        isOpen={modalDisclosure.isOpen}
+        onClose={() => modalDisclosure.onClose()}
+      >
         <ChakraModalOverlay />
         <chakra.form onSubmit={handleSubmit(onSubmit)}>
-          <ChakraModalContent borderRadius="sm">
-            <ChakraModalHeader borderBottom="sm" borderBottomColor="gray.300">
+          {/* Below lg: 16px gutters, height capped to the viewport with the body scrolling inside and a stacked
+              footer on phones. From lg up it is the same centred dialog as before. */}
+          <ChakraModalContent
+            borderRadius="sm"
+            mx={{ base: 4, lg: 'auto' }}
+            w={{ base: 'calc(100% - 2rem)', lg: '100%' }}
+            maxH={{ base: 'calc(100dvh - 2rem)', lg: 'calc(100% - 7.5rem)' }}
+            my={{ base: 4, lg: 'auto' }}
+            minW={0}
+          >
+            <ChakraModalHeader borderBottom="sm" borderBottomColor="gray.300" pr={{ base: 12, lg: 6 }}>
               Edit license price
             </ChakraModalHeader>
             <ChakraModalCloseButton top="12px" />
-            <ChakraModalBody paddingY="lg">
-              <ChakraSimpleGrid width="100%" columns={2} gap="md">
+            <ChakraModalBody paddingY="lg" px={{ base: 4, md: 6 }} minW={0}>
+              <ChakraSimpleGrid width="100%" columns={{ base: 1, sm: 2 }} gap="md">
                 <ChakraFlex flexDirection="column">
                   <ChakraFormLabel>Price Per License</ChakraFormLabel>
                   <ChakraInputGroup>
@@ -192,16 +214,29 @@ export const OwnerManageBusinessesPanel: FC = () => {
                 </ChakraFlex>
               </ChakraSimpleGrid>
             </ChakraModalBody>
-            <ChakraModalFooter borderTop="sm" borderTopColor="gray.300" justifyContent="space-between">
+            <ChakraModalFooter
+              borderTop="sm"
+              borderTopColor="gray.300"
+              justifyContent="space-between"
+              flexDirection={{ base: 'column-reverse', sm: 'row' }}
+              gridGap={{ base: 3, sm: 0 }}
+              px={{ base: 4, md: 6 }}
+            >
               <ChakraText
                 cursor="pointer"
                 colorScheme="blue"
-                marginRight="lg"
+                marginRight={{ base: 0, sm: 'lg' }}
                 onClick={() => modalDisclosure.onClose()}
               >
                 Close
               </ChakraText>
-              <ChakraButton borderRadius="sm" colorScheme="blue" type="submit" isLoading={isLoading}>
+              <ChakraButton
+                borderRadius="sm"
+                colorScheme="blue"
+                type="submit"
+                isLoading={isLoading}
+                w={{ base: '100%', sm: 'auto' }}
+              >
                 Edit Price
               </ChakraButton>
             </ChakraModalFooter>
@@ -211,16 +246,25 @@ export const OwnerManageBusinessesPanel: FC = () => {
       <ChakraModal
         isCentered
         size="2xl"
+        scrollBehavior="inside"
         isOpen={modalAddBusinessForm.isOpen}
         onClose={() => modalAddBusinessForm.onClose()}
       >
         <ChakraModalOverlay />
-        <ChakraModalContent borderRadius="sm">
-          <ChakraModalHeader borderBottom="sm" borderBottomColor="gray.300">
+        {/* Same responsive dialog as above; the form inside stacks its fields on phones. */}
+        <ChakraModalContent
+          borderRadius="sm"
+          mx={{ base: 4, lg: 'auto' }}
+          w={{ base: 'calc(100% - 2rem)', lg: '100%' }}
+          maxH={{ base: 'calc(100dvh - 2rem)', lg: 'calc(100% - 7.5rem)' }}
+          my={{ base: 4, lg: 'auto' }}
+          minW={0}
+        >
+          <ChakraModalHeader borderBottom="sm" borderBottomColor="gray.300" pr={{ base: 12, lg: 6 }}>
             Add Business user form
           </ChakraModalHeader>
           <ChakraModalCloseButton />
-          <ChakraModalBody>
+          <ChakraModalBody px={{ base: 0, md: 6 }} minW={0}>
             <AddBusinessUserForm isLoading={isLoading} onSubmit={onSubmit} businessData={businessQuery.data} />
           </ChakraModalBody>
         </ChakraModalContent>

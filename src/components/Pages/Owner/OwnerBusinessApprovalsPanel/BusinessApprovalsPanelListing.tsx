@@ -2,7 +2,7 @@ import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
 import React, { FC, useMemo } from 'react';
 
-import { Button as ChakraButton, Flex as ChakraFlex } from '@chakra-ui/react';
+import { Box as ChakraBox, Button as ChakraButton, Flex as ChakraFlex, Text as ChakraText } from '@chakra-ui/react';
 import { Column } from 'react-table';
 import { formatTimestamp } from 'lib/utils';
 import { toast } from 'react-toastify';
@@ -169,10 +169,71 @@ export const BusinessApprovalsPanelListing: FC<BusinessApprovalsPanelListingProp
 
   const getTableColumns = useMemo<Column<BusinessApprovalDocumentWithId>[]>(() => {
     return [
-      { width: '15%', Header: 'Name', accessor: 'businessName' },
+      {
+        id: 'businessName',
+        width: '15%',
+        Header: 'Name',
+        accessor: (row) => {
+          // Values of the columns hidden on smaller screens (see `responsiveTableSx`), as a small line under the
+          // name: tablets/small laptops (md–xl) miss Email + date; phones (< md) also Status + Number of licenses.
+          const details: { key: string; text: React.ReactNode; display: Record<string, string> }[] = [
+            { key: 'email', text: row.email, display: { base: 'inline', xl: 'none' } },
+            { key: 'status', text: row.status, display: { base: 'inline', md: 'none' } },
+            { key: 'quantity', text: `${row.quantity ?? '-'} licenses`, display: { base: 'inline', md: 'none' } },
+            {
+              key: 'date',
+              text: formatTimestamp(row.timestamp, 'MM/DD/YYYY - HH:mm:ss'),
+              display: { base: 'inline', xl: 'none' }
+            }
+          ];
+
+          return (
+            <ChakraFlex flexDirection="column" minW={0}>
+              <ChakraText
+                as="span"
+                whiteSpace={{ base: 'normal', xl: 'nowrap' }}
+                wordBreak={{ base: 'break-word', xl: 'normal' }}
+                fontSize={{ base: 'sm', md: 'inherit' }}
+              >
+                {row.businessName}
+              </ChakraText>
+              <ChakraText
+                display={{ base: 'block', xl: 'none' }}
+                fontSize="xs"
+                color="gray.500"
+                mt={0.5}
+                whiteSpace="normal"
+                wordBreak="break-word"
+              >
+                {details.map(({ key, text, display }, index) => (
+                  <ChakraBox as="span" key={key} display={display}>
+                    {index > 0 ? ' · ' : ''}
+                    {text}
+                  </ChakraBox>
+                ))}
+              </ChakraText>
+            </ChakraFlex>
+          );
+        }
+      },
       { width: '15%', Header: 'Email', accessor: 'email' },
       { width: '15%', Header: 'Status', accessor: 'status' },
-      { width: '15%', Header: 'Number of licenses', accessor: 'quantity' },
+      {
+        id: 'quantity',
+        width: '15%',
+        // Below xl the long header doesn't wrap and pushed "Options" off-screen, so a short label shows there.
+        Header: (
+          <>
+            <ChakraBox as="span" display={{ base: 'inline', xl: 'none' }}>
+              Licenses
+            </ChakraBox>
+            <ChakraBox as="span" display={{ base: 'none', xl: 'inline' }}>
+              Number of licenses
+            </ChakraBox>
+          </>
+        ),
+        accessor: 'quantity'
+      },
       {
         width: '15%',
         Header: 'date',
@@ -189,10 +250,14 @@ export const BusinessApprovalsPanelListing: FC<BusinessApprovalsPanelListingProp
             return <></>;
           }
           return (
-            <ChakraFlex alignItems="center">
+            <ChakraFlex
+              alignItems={{ base: 'stretch', md: 'center' }}
+              flexDirection={{ base: 'column', md: 'row' }}
+              gridGap={{ base: 1, md: 0 }}
+            >
               <ChakraButton
                 size="sm"
-                marginRight="sm"
+                marginRight={{ base: 0, md: 'sm' }}
                 colorScheme="blue"
                 borderRadius="sm"
                 leftIcon={<Icon size="sm" name="check" />}
@@ -231,7 +296,30 @@ export const BusinessApprovalsPanelListing: FC<BusinessApprovalsPanelListingProp
     ];
   }, [data]);
 
+  // The six columns only fit from xl (1280px); below that "Options" (Approve / Deny) ended up off-screen behind a
+  // sideways scroll. Same table, fewer columns; hidden values sit under the name.
+  // Column order: 1 Name, 2 Email, 3 Status, 4 Number of licenses, 5 date, 6 Options.
+  //  - tablets / small laptops (md–xl): Name, Status, Licenses, Options
+  //  - phones (< md): Name, Options (buttons stacked)
+  // CSS rather than a JS breakpoint so it follows live resizes/rotation.
+  const responsiveTableSx = {
+    '@media screen and (max-width: 79.99em)': {
+      'th:nth-of-type(2), td:nth-of-type(2), th:nth-of-type(5), td:nth-of-type(5)': { display: 'none' },
+      'th:first-of-type, td:first-of-type': { width: 'auto', minWidth: 0 },
+      // Room for Approve + Deny side by side (the cell clips its content).
+      'th:last-of-type, td:last-of-type': { width: '210px', minWidth: '210px' }
+    },
+    '@media screen and (max-width: 47.99em)': {
+      // Primary column takes the remaining width so the table fills the card.
+      'th:first-of-type, td:first-of-type': { width: '100%', minWidth: 0 },
+      'th:nth-of-type(3), td:nth-of-type(3), th:nth-of-type(4), td:nth-of-type(4)': { display: 'none' },
+      'th:last-of-type, td:last-of-type': { width: '124px', minWidth: '124px' }
+    }
+  };
+
   return (
-    <Table isPageable={true} isLoading={businessApprovalMutation.isLoading} columns={getTableColumns} data={data} />
+    <ChakraBox w="100%" minW={0} overflowX="auto" sx={responsiveTableSx}>
+      <Table isPageable={true} isLoading={businessApprovalMutation.isLoading} columns={getTableColumns} data={data} />
+    </ChakraBox>
   );
 };

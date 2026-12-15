@@ -249,11 +249,23 @@ export const OwnerLicensePanel: FC = () => {
     return filteredLicensesBySearch ?? [];
   }, [licensesQuery.data, showExpired, searchInput]);
 
+  // Toolbar buttons: full width on phones, filling their row on large phones, natural width from md.
+  const toolbarButtonFlex = { base: '1 1 100%', sm: '1 1 auto', md: '0 0 auto' };
+
   return (
     <ChakraFlex flexDirection="column">
-      <ChakraFlex marginBottom="md" alignItems="center" justifyContent="space-between" gridGap="md">
-        <ChakraFlex>
-          <ChakraInputGroup width="340px" marginRight="md">
+      {/* Search + 4 buttons only fit on one line from ~1400px. Narrower, the buttons wrap under the search
+          (phones: stacked, full width); on wide desktops the row is unchanged. */}
+      <ChakraFlex
+        marginBottom="md"
+        alignItems={{ base: 'stretch', md: 'center' }}
+        justifyContent="space-between"
+        gridGap="md"
+        flexDirection={{ base: 'column', md: 'row' }}
+        flexWrap="wrap"
+      >
+        <ChakraFlex w={{ base: '100%', md: 'auto' }} minW={0}>
+          <ChakraInputGroup width={{ base: '100%', md: '340px' }} marginRight={{ base: 0, md: 'md' }}>
             <ChakraInput
               placeholder="Search License"
               borderRadius="sm"
@@ -265,14 +277,20 @@ export const OwnerLicensePanel: FC = () => {
             </ChakraInputRightElement>
           </ChakraInputGroup>
         </ChakraFlex>
-        <ChakraFlex gridGap="md">
-          <ChakraButton borderRadius="sm" colorScheme="gray" onClick={() => setShowExpired(!showExpired)}>
+        <ChakraFlex gridGap={{ base: 'sm', md: 'md' }} flexWrap="wrap" minW={0}>
+          <ChakraButton
+            borderRadius="sm"
+            colorScheme="gray"
+            flex={toolbarButtonFlex}
+            onClick={() => setShowExpired(!showExpired)}
+          >
             Show {showExpired ? 'Active' : 'Expired'}
           </ChakraButton>
           <ChakraButton
             borderRadius="sm"
             colorScheme="green"
             leftIcon={<Icon name="export" />}
+            flex={toolbarButtonFlex}
             onClick={exportLicenses}
           >
             Export licenses
@@ -281,6 +299,7 @@ export const OwnerLicensePanel: FC = () => {
             borderRadius="sm"
             colorScheme="blue"
             leftIcon={<Icon name="small-add" />}
+            flex={toolbarButtonFlex}
             onClick={() => batchModalDisclosure.onOpen()}
           >
             Create multiple licenses
@@ -288,6 +307,7 @@ export const OwnerLicensePanel: FC = () => {
           <ChakraButton
             colorScheme="red"
             rightIcon={<Icon name="not-allowed" />}
+            flex={toolbarButtonFlex}
             isLoading={isDeleting}
             isDisabled={!selectedLicenses?.length}
             onClick={() => handleSelectedLicenseDelete()}
@@ -305,16 +325,31 @@ export const OwnerLicensePanel: FC = () => {
 
       <BatchLicenseDialog {...batchModalDisclosure} />
 
-      <ChakraModal isCentered size="lg" isOpen={modalDisclosure.isOpen} onClose={() => modalDisclosure.onClose()}>
+      <ChakraModal
+        isCentered
+        size="lg"
+        scrollBehavior="inside"
+        isOpen={modalDisclosure.isOpen}
+        onClose={() => modalDisclosure.onClose()}
+      >
         <ChakraModalOverlay />
         <chakra.form onSubmit={handleSubmit(onSubmit)}>
-          <ChakraModalContent borderRadius="sm">
-            <ChakraModalHeader borderBottom="sm" borderBottomColor="gray.300">
+          {/* Below lg: 16px gutters, height capped to the viewport with the body scrolling inside, one field per
+              row and stacked footer on phones. From lg up it is the same centred dialog as before. */}
+          <ChakraModalContent
+            borderRadius="sm"
+            mx={{ base: 4, lg: 'auto' }}
+            w={{ base: 'calc(100% - 2rem)', lg: '100%' }}
+            maxH={{ base: 'calc(100dvh - 2rem)', lg: 'calc(100% - 7.5rem)' }}
+            my={{ base: 4, lg: 'auto' }}
+            minW={0}
+          >
+            <ChakraModalHeader borderBottom="sm" borderBottomColor="gray.300" pr={{ base: 12, lg: 6 }}>
               {isEditMode ? 'Edit license' : 'Register license'}
             </ChakraModalHeader>
             <ChakraModalCloseButton top="12px" />
-            <ChakraModalBody paddingY="lg">
-              <ChakraSimpleGrid width="100%" columns={2} gap="md">
+            <ChakraModalBody paddingY="lg" px={{ base: 4, md: 6 }} minW={0}>
+              <ChakraSimpleGrid width="100%" columns={{ base: 1, sm: 2 }} gap="md">
                 {!isEditMode && (
                   <ChakraFlex flexDirection="column">
                     <ChakraFormLabel>Duration days</ChakraFormLabel>
@@ -376,16 +411,29 @@ export const OwnerLicensePanel: FC = () => {
                 )}
               </ChakraSimpleGrid>
             </ChakraModalBody>
-            <ChakraModalFooter borderTop="sm" borderTopColor="gray.300" justifyContent="space-between">
+            <ChakraModalFooter
+              borderTop="sm"
+              borderTopColor="gray.300"
+              justifyContent="space-between"
+              flexDirection={{ base: 'column-reverse', sm: 'row' }}
+              gridGap={{ base: 3, sm: 0 }}
+              px={{ base: 4, md: 6 }}
+            >
               <ChakraText
                 cursor="pointer"
                 colorScheme="blue"
-                marginRight="lg"
+                marginRight={{ base: 0, sm: 'lg' }}
                 onClick={() => modalDisclosure.onClose()}
               >
                 Close
               </ChakraText>
-              <ChakraButton borderRadius="sm" colorScheme="blue" type="submit" isLoading={isLoading}>
+              <ChakraButton
+                borderRadius="sm"
+                colorScheme="blue"
+                type="submit"
+                isLoading={isLoading}
+                w={{ base: '100%', sm: 'auto' }}
+              >
                 {isEditMode ? 'Edit license' : 'Register license'}
               </ChakraButton>
             </ChakraModalFooter>

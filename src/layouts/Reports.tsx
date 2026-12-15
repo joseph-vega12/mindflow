@@ -65,10 +65,14 @@ export const ReportsLayout: FC = ({ children, ...props }) => {
                     Bara's Dashboard
                   </ChakraHeading>
                 </ChakraFlex>
+                {/* Phones: the 4 tabs don't fit in one row and the last ones were hidden behind a sideways
+                    scroll, so they sit in a 2x2 grid there; from md up it's the original row. */}
                 <ChakraTabList
                   isTruncated
                   flex="2.5"
-                  minHeight="68px"
+                  display={{ base: 'grid', md: 'flex' }}
+                  gridTemplateColumns="repeat(2, minmax(0, 1fr))"
+                  minHeight={{ base: 0, md: '68px' }}
                   overflowX="auto"
                   overflowY="hidden"
                   boxShadow="lg"
@@ -83,7 +87,8 @@ export const ReportsLayout: FC = ({ children, ...props }) => {
                       <ChakraTab
                         isTruncated
                         width="100%"
-                        minW="fit-content"
+                        minW={{ base: 0, md: 'fit-content' }}
+                        minH={{ base: '48px', md: 'auto' }}
                         fontWeight="bold"
                         key={path}
                         _selected={{

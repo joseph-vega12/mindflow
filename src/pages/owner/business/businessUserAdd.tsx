@@ -168,8 +168,9 @@ export const AddBusinessUserForm: FC<any> = ({ isLoading, onSubmit, businessData
         </ChakraFlex>
       ) : (
         <chakra.form onSubmit={handleSubmit(handleFormSubmit)}>
-          <ChakraFlex flexDirection="column" py={10} px={10}>
-            <ChakraSimpleGrid columns={2} marginBottom="md" gap="md">
+          {/* Phones: smaller padding and one field per row; from md unchanged. */}
+          <ChakraFlex flexDirection="column" py={{ base: 4, md: 10 }} px={{ base: 4, md: 10 }} minW={0}>
+            <ChakraSimpleGrid columns={{ base: 1, sm: 2 }} marginBottom="md" gap="md">
               <ChakraFlex flexDirection="column">
                 <ChakraFormLabel>Business</ChakraFormLabel>
                 <ChakraSelect
@@ -249,7 +250,7 @@ export const AddBusinessUserForm: FC<any> = ({ isLoading, onSubmit, businessData
 
           <ChakraFlex
             py={4}
-            px={10}
+            px={{ base: 4, md: 10 }}
             borderTop="sm"
             borderColor="gray.300"
             borderBottomRadius="lg"
@@ -257,7 +258,13 @@ export const AddBusinessUserForm: FC<any> = ({ isLoading, onSubmit, businessData
             justifyContent="flex-end"
             alignItems="center"
           >
-            <ChakraButton variant="solid" colorScheme="blue" type="submit" isDisabled={!isValid}>
+            <ChakraButton
+              variant="solid"
+              colorScheme="blue"
+              type="submit"
+              isDisabled={!isValid}
+              w={{ base: '100%', sm: 'auto' }}
+            >
               Add user
             </ChakraButton>
           </ChakraFlex>

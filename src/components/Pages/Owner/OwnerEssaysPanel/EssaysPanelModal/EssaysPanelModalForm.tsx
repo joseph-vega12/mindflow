@@ -11,6 +11,8 @@ import { useFormContext } from 'react-hook-form';
 import { EssayDocumentWithId, userFriendlyDifficultLevel } from 'types';
 import { HtmlEditor } from 'components/common';
 
+// Phones (< sm): the side-by-side field pairs stack; from sm they are the same two columns as before.
+
 export const EssaysPanelModalForm: FC = () => {
   const { register, watch, setValue } = useFormContext<EssayDocumentWithId>();
 
@@ -36,7 +38,12 @@ export const EssaysPanelModalForm: FC = () => {
         />
       </ChakraFlex>
 
-      <ChakraFlex width="100%" alignItems="center" marginBottom="md">
+      <ChakraFlex
+        width="100%"
+        alignItems={{ base: 'stretch', sm: 'center' }}
+        flexDirection={{ base: 'column', sm: 'row' }}
+        marginBottom="md"
+      >
         <ChakraFlex width="100%" flexDirection="column">
           <ChakraFormLabel>Essay author</ChakraFormLabel>
           <ChakraInput
@@ -46,7 +53,12 @@ export const EssaysPanelModalForm: FC = () => {
             {...register("author", { required: true })}
           />
         </ChakraFlex>
-        <ChakraFlex width="100%" marginLeft="sm" flexDirection="column">
+        <ChakraFlex
+          width="100%"
+          marginLeft={{ base: 0, sm: 'sm' }}
+          marginTop={{ base: 'md', sm: 0 }}
+          flexDirection="column"
+        >
           <ChakraFormLabel>Essay category</ChakraFormLabel>
           <ChakraSelect
             name="category"

@@ -83,9 +83,16 @@ export const OwnerCouponsPanel: FC = () => {
 
   return (
     <ChakraFlex flexDirection="column">
-      <ChakraFlex marginBottom="md" alignItems="center" justifyContent="space-between" gridGap="md">
-        <ChakraFlex>
-          <ChakraInputGroup width="340px" marginRight="md">
+      {/* Phones: search full width with the two buttons sharing the row below it; from md the row is unchanged. */}
+      <ChakraFlex
+        marginBottom="md"
+        alignItems={{ base: 'stretch', md: 'center' }}
+        justifyContent="space-between"
+        gridGap="md"
+        flexDirection={{ base: 'column', md: 'row' }}
+      >
+        <ChakraFlex w={{ base: '100%', md: 'auto' }} minW={0}>
+          <ChakraInputGroup width={{ base: '100%', md: '340px' }} marginRight={{ base: 0, md: 'md' }}>
             <ChakraInput
               placeholder="Search Coupons"
               borderRadius="sm"
@@ -97,9 +104,10 @@ export const OwnerCouponsPanel: FC = () => {
             </ChakraInputRightElement>
           </ChakraInputGroup>
         </ChakraFlex>
-        <ChakraFlex gridGap="md">
+        <ChakraFlex gridGap={{ base: 'sm', md: 'md' }} flexWrap={{ base: 'wrap', md: 'nowrap' }} minW={0}>
           <ChakraButton
             borderRadius="sm"
+            flex={{ base: '1 1 auto', md: '0 0 auto' }}
             colorScheme="blue"
             leftIcon={<Icon name="small-add" />}
             onClick={() => batchModalDisclosure.onOpen()}
@@ -108,6 +116,7 @@ export const OwnerCouponsPanel: FC = () => {
           </ChakraButton>
           <ChakraButton
             colorScheme="red"
+            flex={{ base: '1 1 auto', md: '0 0 auto' }}
             rightIcon={<Icon name="not-allowed" />}
             isLoading={isDeleting}
             isDisabled={!selectedCoupons?.length}

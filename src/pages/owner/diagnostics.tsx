@@ -62,8 +62,9 @@ export const OwnerDiagnosticsPanel: FC = () => {
 
   return (
     <ChakraFlex flexDirection="column">
-      <ChakraFlex marginBottom="md" justifyContent="space-between" alignItems="center">
-        <ChakraInputGroup width="340px">
+      <ChakraFlex marginBottom="md" justifyContent="space-between" alignItems="center" minW={0}>
+        {/* Full width on phones; the same 340px search from md up. */}
+        <ChakraInputGroup width={{ base: '100%', md: '340px' }}>
           <ChakraInput
             placeholder="Search Diagnostics"
             borderRadius="sm"

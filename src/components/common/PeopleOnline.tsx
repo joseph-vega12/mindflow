@@ -48,7 +48,8 @@ export const PeopleOnline: FC<Props> = ({ isLoading }) => {
   return (
     <>
       {userList.map((user, index) => (
-        <ChakraBox key={index} display="inline-block" margin="0 10px">
+        // Below lg the header has ~120px here: the avatars got clipped, so only the count shows.
+        <ChakraBox key={index} display={{ base: 'none', lg: 'inline-block' }} margin="0 10px">
           <ChakraTooltip label={user.name}>
             <ChakraAvatar
               key={index}
@@ -62,7 +63,13 @@ export const PeopleOnline: FC<Props> = ({ isLoading }) => {
           </ChakraTooltip>
         </ChakraBox>
       ))}
-      <ChakraBox display="inline-block" margin="3px 10px 0 10px" fontWeight="bold" whiteSpace="nowrap">
+      <ChakraBox
+        display="inline-block"
+        margin={{ base: '0 4px', lg: '3px 10px 0 10px' }}
+        fontSize={{ base: 'xs', md: 'sm', lg: 'inherit' }}
+        fontWeight="bold"
+        whiteSpace="nowrap"
+      >
         {' '}
         + 27 people online
       </ChakraBox>

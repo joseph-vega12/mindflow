@@ -2,6 +2,7 @@ import React, { FC, useMemo, useState } from 'react';
 import { isNil } from 'lodash';
 import {
   Flex as ChakraFlex,
+  FlexProps as ChakraFlexProps,
   FormControl as ChakraFormControl,
   FormLabel as ChakraFormLabel,
   Input as ChakraInput,
@@ -29,6 +30,19 @@ import { LicensesUnderBusinessPanel } from 'components/Pages/Owner/OwnerBusiness
 import axios from 'axios';
 import { collection, getDocs, orderBy, query, where } from 'firebase/firestore';
 import { db } from 'lib/firebase/firebaseInit';
+
+// Read-only detail fields: stacked on phones, two per row on tablets / small laptops (labels such as
+// "Amount of Purchased Licenses" otherwise wrapped and squeezed the inputs), unchanged from xl (1280px).
+const fieldRowProps: ChakraFlexProps = {
+  gridGap: { base: 'md', md: 'lg' },
+  flexDirection: { base: 'column', md: 'row' },
+  flexWrap: { md: 'wrap', xl: 'nowrap' },
+  sx: {
+    '@media screen and (min-width: 48em) and (max-width: 79.99em)': {
+      '& > *': { flex: '1 1 calc(50% - 0.75rem)', minWidth: 0 }
+    }
+  }
+};
 
 export const BusinessDetails: FC = () => {
   const [searchInput, setSearchInput] = useState('');
@@ -150,7 +164,9 @@ export const BusinessDetails: FC = () => {
     return searchInput ? filteredLicensesBySearch : licensesUnderBusinessQuery.data;
   }, [licensesUnderBusinessQuery.data, searchInput]);
 
-  const user = businessQuery.data;
+  // The query returns every business; show the one from the URL. (Reading `.name.split` on the whole list threw
+  // "Cannot read properties of undefined (reading 'split')" and left the page blank.)
+  const user = businessQuery.data?.find(({ id }) => id === business);
   const removeSelectButton = { DropdownIndicator: null, IndicatorSeparator: null };
   const handleModalOpen = async () => {
     modalAssignStudentBusiness.onOpen();
@@ -218,14 +234,14 @@ export const BusinessDetails: FC = () => {
     <BasePage spacing="md">
       <BasePageTitle title="Business Details" paddingX="lg" paddingBottom="lg" showGoBack={true} />
       <ChakraFlex gridGap="xl" flexDirection="column">
-        <ChakraFlex gridGap="lg">
+        <ChakraFlex {...fieldRowProps}>
           <ChakraFormControl>
             <ChakraFormLabel>First Name</ChakraFormLabel>
             <ChakraInput
               borderRadius="sm"
               borderColor="gray.400"
               isDisabled={true}
-              value={user?.name.split(' ').slice(0, -1).join(' ')}
+              value={user?.name?.split(' ').slice(0, -1).join(' ')}
             />
           </ChakraFormControl>
           <ChakraFormControl>
@@ -234,7 +250,7 @@ export const BusinessDetails: FC = () => {
               borderRadius="sm"
               borderColor="gray.400"
               isDisabled={true}
-              value={user?.name.split(' ').slice(-1).join(' ')}
+              value={user?.name?.split(' ').slice(-1).join(' ')}
             />
           </ChakraFormControl>
           <ChakraFormControl>
@@ -242,7 +258,7 @@ export const BusinessDetails: FC = () => {
             <ChakraInput borderRadius="sm" borderColor="gray.400" isDisabled={true} value={user?.email} />
           </ChakraFormControl>
         </ChakraFlex>
-        <ChakraFlex gridGap="lg">
+        <ChakraFlex {...fieldRowProps}>
           <ChakraFormControl>
             <ChakraFormLabel>License Price</ChakraFormLabel>
             <ChakraInput
@@ -263,7 +279,9 @@ export const BusinessDetails: FC = () => {
             colorScheme="orange"
             leftIcon={<Icon name="invite" />}
             size="sm"
-            float="right"
+            float={{ base: 'none', md: 'right' }}
+            w={{ base: '100%', md: 'auto' }}
+            mb={{ base: 'md', md: 0 }}
             onClick={() => handleModalOpen()}
           >
             Assign student to business
@@ -275,9 +293,15 @@ export const BusinessDetails: FC = () => {
           />
         </BaseCard>
         <BaseCard title="Licenses">
+          {/* Phones: search and status filter stacked at full width; from md the row is unchanged. */}
           <ChakraFlex marginBottom="md" alignItems="center" justifyContent="space-between">
-            <ChakraFlex>
-              <ChakraInputGroup width="340px" marginRight="md">
+            <ChakraFlex
+              w={{ base: '100%', md: 'auto' }}
+              minW={0}
+              flexDirection={{ base: 'column', md: 'row' }}
+              gridGap={{ base: 'sm', md: 0 }}
+            >
+              <ChakraInputGroup width={{ base: '100%', md: '340px' }} marginRight={{ base: 0, md: 'md' }}>
                 <ChakraInput
                   placeholder="Search License"
                   borderRadius="sm"
@@ -288,7 +312,7 @@ export const BusinessDetails: FC = () => {
                   <Icon size="sm" borderColor="gray.500" name="search" />
                 </ChakraInputRightElement>
               </ChakraInputGroup>
-              <ChakraInputGroup marginBottom="md">
+              <ChakraInputGroup marginBottom="md" minW={0}>
                 <ChakraInputLeftAddon
                   width="112px"
                   color="white"

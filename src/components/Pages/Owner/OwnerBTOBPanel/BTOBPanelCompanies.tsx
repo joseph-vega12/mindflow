@@ -109,14 +109,23 @@ export const BTOBPanelCompanies: FC<BTOBPanelCompaniesProps> = ({ businesses, on
 
   return (
     <ChakraFlex flexDirection="column">
+      {/* Below xl the search and the counters stack (before: phones had no value and fell back to a row that
+          overflowed, and at lg the search ran under the counters). On phones the counters wrap and the button
+          takes the full width. From xl the row is unchanged. */}
       <ChakraFlex
         width="100%"
         marginBottom="lg"
         justifyContent="space-between"
-        flexDirection={{ md: 'column', lg: 'row' }}
+        flexDirection={{ base: 'column', xl: 'row' }}
+        gridGap={{ base: 'sm', xl: 0 }}
       >
-        <ChakraFlex width="100%" alignItems="center">
-          <ChakraHeading fontSize="md" marginRight="xl" whiteSpace="nowrap" textStyle="title-with-border-bottom">
+        <ChakraFlex width="100%" alignItems="center" minW={0}>
+          <ChakraHeading
+            fontSize="md"
+            marginRight={{ base: 'md', md: 'xl' }}
+            whiteSpace="nowrap"
+            textStyle="title-with-border-bottom"
+          >
             Companies list
           </ChakraHeading>
           <ChakraInputGroup>
@@ -131,8 +140,15 @@ export const BTOBPanelCompanies: FC<BTOBPanelCompaniesProps> = ({ businesses, on
             </ChakraInputRightElement>
           </ChakraInputGroup>
         </ChakraFlex>
-        <ChakraFlex width="100%" alignItems="center" justifyContent={{ lg: 'flex-end', md: 'space-between' }}>
-          <ChakraFlex marginRight="xxl" alignItems="center">
+        <ChakraFlex
+          width="100%"
+          alignItems="center"
+          justifyContent={{ base: 'space-between', xl: 'flex-end' }}
+          flexWrap={{ base: 'wrap', md: 'nowrap' }}
+          rowGap={{ base: 'sm', md: 0 }}
+          minW={0}
+        >
+          <ChakraFlex marginRight={{ base: 'md', md: 'xxl' }} alignItems="center">
             <ChakraText color="blue.500" marginRight="sm" fontSize="5xl">
               {businesses.length || 0}
             </ChakraText>
@@ -140,7 +156,7 @@ export const BTOBPanelCompanies: FC<BTOBPanelCompaniesProps> = ({ businesses, on
               <ChakraText fontSize="md">Companies</ChakraText>
             </ChakraFlex>
           </ChakraFlex>
-          <ChakraFlex marginRight="xxl" alignItems="center">
+          <ChakraFlex marginRight={{ base: 0, md: 'xxl' }} alignItems="center">
             <ChakraText color="orange.500" marginRight="sm" fontSize="5xl">
               {getTotalAffiliatedStudents || 0}
             </ChakraText>
@@ -153,6 +169,7 @@ export const BTOBPanelCompanies: FC<BTOBPanelCompaniesProps> = ({ businesses, on
             borderRadius="sm"
             colorScheme="orange"
             leftIcon={<Icon name="invite" />}
+            flex={{ base: '1 1 100%', md: '0 0 auto' }}
             onClick={() => modalDisclosure.onOpen()}
           >
             Register Company
@@ -162,19 +179,49 @@ export const BTOBPanelCompanies: FC<BTOBPanelCompaniesProps> = ({ businesses, on
       <ChakraGrid
         gridColumnGap="md"
         gridRowGap="md"
-        gridTemplateColumns={{ lg: 'repeat(2, 1fr)', md: 'repeat(1, 1fr)', xl: 'repeat(3, 1fr)' }}
+        gridTemplateColumns={{
+          base: 'minmax(0, 1fr)',
+          md: 'repeat(1, 1fr)',
+          lg: 'repeat(2, 1fr)',
+          xl: 'repeat(3, 1fr)'
+        }}
       >
+        {/* Cards were 404px wide at minimum (wider than a phone and than the 2-column grid at 1024px). Phones get a
+            smaller logo and count; lg–xl a slightly smaller count. From xl the card is unchanged. */}
         {getBusinessesBySearch.map((business, idx) => (
-          <ChakraFlex padding="md" borderRadius="sm" boxShadow="lg" key={idx}>
-            <ChakraFlex width="186px" height="100px" borderRadius="sm" boxShadow="lg" overflow="hidden">
-              <ChakraImg width="100%" objectFit="none" src={usaTestPrep} />
+          <ChakraFlex padding="md" borderRadius="sm" boxShadow="lg" key={idx} minW={{ base: 0, xl: 'auto' }}>
+            <ChakraFlex
+              width={{ base: '120px', sm: '186px' }}
+              height={{ base: '64px', sm: '100px' }}
+              flexShrink={0}
+              borderRadius="sm"
+              boxShadow="lg"
+              overflow="hidden"
+            >
+              <ChakraImg width="100%" objectFit={{ base: 'contain', sm: 'none' }} src={usaTestPrep} />
             </ChakraFlex>
-            <ChakraFlex width="100%" justifyContent="center" flexDirection="column" marginLeft="lg">
-              <ChakraText marginBottom="sm" fontSize="lg" color="gray.600" fontWeight="bold">
+            <ChakraFlex
+              width="100%"
+              justifyContent="center"
+              flexDirection="column"
+              marginLeft={{ base: 'md', sm: 'lg' }}
+              minW={0}
+            >
+              <ChakraText
+                marginBottom="sm"
+                fontSize={{ base: 'md', md: 'lg' }}
+                color="gray.600"
+                fontWeight="bold"
+                wordBreak="break-word"
+              >
                 {business.name || '-'}
               </ChakraText>
               <ChakraFlex alignItems="center">
-                <ChakraText marginRight="xl" color="gray.600" fontSize="4xl">
+                <ChakraText
+                  marginRight={{ base: 'sm', md: 'xl', lg: 'md', xl: 'xl' }}
+                  color="gray.600"
+                  fontSize={{ base: '3xl', md: '4xl', lg: '3xl', xl: '4xl' }}
+                >
                   {business.users?.length}/45
                 </ChakraText>
                 <ChakraText color="gray.600" fontSize="md">
@@ -185,20 +232,35 @@ export const BTOBPanelCompanies: FC<BTOBPanelCompaniesProps> = ({ businesses, on
           </ChakraFlex>
         ))}
       </ChakraGrid>
-      <ChakraModal isCentered size="2xl" isOpen={modalDisclosure.isOpen} onClose={() => modalDisclosure.onClose()}>
+      <ChakraModal
+        isCentered
+        size="2xl"
+        scrollBehavior="inside"
+        isOpen={modalDisclosure.isOpen}
+        onClose={() => modalDisclosure.onClose()}
+      >
         <ChakraModalOverlay />
         <chakra.form onSubmit={handleSubmit(onSubmit)}>
-          <ChakraModalContent borderRadius="sm">
-            <ChakraModalHeader borderBottom="sm" borderBottomColor="gray.300">
+          {/* Below lg: 16px gutters, height capped to the viewport with the body scrolling inside, fewer fields per
+              row and a stacked footer on phones. From lg up it is the same centred dialog as before. */}
+          <ChakraModalContent
+            borderRadius="sm"
+            mx={{ base: 4, lg: 'auto' }}
+            w={{ base: 'calc(100% - 2rem)', lg: '100%' }}
+            maxH={{ base: 'calc(100dvh - 2rem)', lg: 'calc(100% - 7.5rem)' }}
+            my={{ base: 4, lg: 'auto' }}
+            minW={0}
+          >
+            <ChakraModalHeader borderBottom="sm" borderBottomColor="gray.300" pr={{ base: 12, lg: 6 }}>
               Register company
             </ChakraModalHeader>
             <ChakraModalCloseButton top="12px" />
-            <ChakraModalBody paddingY="lg">
+            <ChakraModalBody paddingY="lg" px={{ base: 4, md: 6 }} minW={0}>
               <ChakraFlex flexDirection="column" marginBottom="md">
                 <ChakraText fontSize="xl" fontWeight="bold" marginBottom="md">
                   Company informations
                 </ChakraText>
-                <ChakraSimpleGrid width="100%" columns={3} gap="md">
+                <ChakraSimpleGrid width="100%" columns={{ base: 1, sm: 2, lg: 3 }} gap="md">
                   <ChakraFlex flexDirection="column">
                     <ChakraFormLabel>Company name</ChakraFormLabel>
                     <ChakraInput
@@ -299,7 +361,7 @@ export const BTOBPanelCompanies: FC<BTOBPanelCompaniesProps> = ({ businesses, on
                 <ChakraText fontSize="xl" fontWeight="bold" marginBottom="md">
                   Program informations
                 </ChakraText>
-                <ChakraSimpleGrid width="100%" columns={2} gap="md">
+                <ChakraSimpleGrid width="100%" columns={{ base: 1, lg: 2 }} gap="md">
                   <ChakraFormControl isRequired>
                     <ChakraFormLabel>Program location</ChakraFormLabel>
                     <Controller
@@ -312,7 +374,7 @@ export const BTOBPanelCompanies: FC<BTOBPanelCompaniesProps> = ({ businesses, on
                           value={value}
                           onChange={(newValue) => onChange(newValue)}
                         >
-                          <ChakraStack direction="row">
+                          <ChakraStack direction="row" flexWrap="wrap">
                             {getProgramLocationOptions.map((type, idx) => (
                               <ChakraRadio value={type.value} key={idx}>
                                 {type.label}
@@ -335,7 +397,7 @@ export const BTOBPanelCompanies: FC<BTOBPanelCompaniesProps> = ({ businesses, on
                           value={value}
                           onChange={(newValue) => onChange(newValue)}
                         >
-                          <ChakraStack direction="row">
+                          <ChakraStack direction="row" flexWrap="wrap">
                             {getProgramModalityOptions.map((type, idx) => (
                               <ChakraRadio value={type.value} key={idx}>
                                 {type.label}
@@ -349,16 +411,29 @@ export const BTOBPanelCompanies: FC<BTOBPanelCompaniesProps> = ({ businesses, on
                 </ChakraSimpleGrid>
               </ChakraFlex>
             </ChakraModalBody>
-            <ChakraModalFooter borderTop="sm" borderTopColor="gray.300" justifyContent="space-between">
+            <ChakraModalFooter
+              borderTop="sm"
+              borderTopColor="gray.300"
+              justifyContent="space-between"
+              flexDirection={{ base: 'column-reverse', sm: 'row' }}
+              gridGap={{ base: 3, sm: 0 }}
+              px={{ base: 4, md: 6 }}
+            >
               <ChakraText
                 cursor="pointer"
                 colorScheme="blue"
-                marginRight="lg"
+                marginRight={{ base: 0, sm: 'lg' }}
                 onClick={() => modalDisclosure.onClose()}
               >
                 Close
               </ChakraText>
-              <ChakraButton borderRadius="sm" colorScheme="blue" type="submit" isLoading={isLoading}>
+              <ChakraButton
+                borderRadius="sm"
+                colorScheme="blue"
+                type="submit"
+                isLoading={isLoading}
+                w={{ base: '100%', sm: 'auto' }}
+              >
                 Register company
               </ChakraButton>
             </ChakraModalFooter>

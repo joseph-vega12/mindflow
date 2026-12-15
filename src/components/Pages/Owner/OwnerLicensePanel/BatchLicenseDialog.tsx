@@ -151,15 +151,24 @@ export const BatchLicenseDialog: FC<Props> = ({ isOpen, onClose }) => {
   };
 
   return (
-    <ChakraModal isCentered size="lg" isOpen={isOpen} onClose={onClose}>
+    <ChakraModal isCentered size="lg" scrollBehavior="inside" isOpen={isOpen} onClose={onClose}>
       <ChakraModalOverlay />
-      <ChakraModalContent borderRadius="sm">
-        <ChakraModalHeader borderBottom="sm" borderBottomColor="gray.300">
+      {/* Below lg: 16px gutters, height capped to the viewport with the body scrolling inside, one field per row
+          and a stacked footer on phones. From lg up it is the same centred dialog as before. */}
+      <ChakraModalContent
+        borderRadius="sm"
+        mx={{ base: 4, lg: 'auto' }}
+        w={{ base: 'calc(100% - 2rem)', lg: '100%' }}
+        maxH={{ base: 'calc(100dvh - 2rem)', lg: 'calc(100% - 7.5rem)' }}
+        my={{ base: 4, lg: 'auto' }}
+        minW={0}
+      >
+        <ChakraModalHeader borderBottom="sm" borderBottomColor="gray.300" pr={{ base: 12, lg: 6 }}>
           Create multiple licenses
         </ChakraModalHeader>
         <ChakraModalCloseButton top="12px" borderRadius="sm" />
-        <ChakraModalBody paddingY="lg">
-          <ChakraSimpleGrid width="100%" columns={2} gap="md">
+        <ChakraModalBody paddingY="lg" px={{ base: 4, md: 6 }} minW={0}>
+          <ChakraSimpleGrid width="100%" columns={{ base: 1, sm: 2 }} gap="md">
             <ChakraFlex flexDirection="column">
               <ChakraFormLabel>Number of licenses</ChakraFormLabel>
               <ChakraInput
@@ -212,13 +221,21 @@ export const BatchLicenseDialog: FC<Props> = ({ isOpen, onClose }) => {
             )}
           </ChakraSimpleGrid>
         </ChakraModalBody>
-        <ChakraModalFooter borderTop="sm" borderTopColor="gray.300" justifyContent="space-between">
-          <ChakraText cursor="pointer" colorScheme="blue" marginRight="lg" onClick={onClose}>
+        <ChakraModalFooter
+          borderTop="sm"
+          borderTopColor="gray.300"
+          justifyContent="space-between"
+          flexDirection={{ base: 'column-reverse', sm: 'row' }}
+          gridGap={{ base: 3, sm: 0 }}
+          px={{ base: 4, md: 6 }}
+        >
+          <ChakraText cursor="pointer" colorScheme="blue" marginRight={{ base: 0, sm: 'lg' }} onClick={onClose}>
             Close
           </ChakraText>
           <ChakraButton
             borderRadius="sm"
             colorScheme="blue"
+            w={{ base: '100%', sm: 'auto' }}
             onClick={handleSubmit}
             isLoading={createBatchLicensesMutation.isLoading}
           >

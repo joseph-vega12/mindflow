@@ -160,9 +160,26 @@ export const OwnerLeadsPanel: FC = () => {
       <ChakraText marginBottom="md" color="blue.500">
         Leads that came from the Free Test page
       </ChakraText>
-      <ChakraFlex marginBottom="md" justifyContent="space-between" alignItems="center">
-        <ChakraFlex alignItems="center">
-          <ChakraInputGroup width="340px" marginRight="md">
+      {/* Below xl the toolbar wraps: search + dates + export on one line (stacked on phones), the archive/delete
+          buttons on the next. From xl it is the same single row as before. */}
+      <ChakraFlex
+        marginBottom="md"
+        justifyContent="space-between"
+        alignItems="center"
+        flexWrap={{ base: 'wrap', xl: 'nowrap' }}
+        rowGap={{ base: 3, xl: 0 }}
+        minW={{ base: 0, xl: 'auto' }}
+      >
+        <ChakraFlex
+          alignItems={{ base: 'stretch', md: 'center' }}
+          flexDirection={{ base: 'column', md: 'row' }}
+          rowGap={{ base: 3, md: 0 }}
+          w={{ base: '100%', xl: 'auto' }}
+          minW={{ base: 0, xl: 'auto' }}
+        >
+          <ChakraInputGroup width={{ base: '100%', md: '340px' }}
+            flexShrink={{ base: 0, xl: 1 }}
+            marginRight={{ base: 0, md: 'md' }}>
             <ChakraInput
               placeholder="Search Lead"
               borderRadius="sm"
@@ -193,12 +210,12 @@ export const OwnerLeadsPanel: FC = () => {
               value={endDate}
               onChange={({ target }) => setEndDate(target.value)}
             />
-            <ChakraButton colorScheme="green" onClick={() => handleExportLeads()}>
+            <ChakraButton colorScheme="green" flexShrink={{ base: 0, xl: 1 }} onClick={() => handleExportLeads()}>
               <Icon name="export" />
             </ChakraButton>
           </ChakraFlex>
         </ChakraFlex>
-        <ChakraFlex>
+        <ChakraFlex flexWrap={{ base: 'wrap', xl: 'nowrap' }} rowGap={{ base: 3, xl: 0 }}>
           <ChakraButton marginRight="md" onClick={() => setShowArchived(!showArchived)}>
             Show {showArchived ? 'unarchived' : 'archived'}
           </ChakraButton>

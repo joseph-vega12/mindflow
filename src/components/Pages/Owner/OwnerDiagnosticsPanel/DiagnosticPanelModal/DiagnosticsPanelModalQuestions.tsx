@@ -71,8 +71,9 @@ export const DiagnosticsPanelModalQuestions: FC = () => {
             />
           </ChakraFlex>
 
-          <ChakraFlex width="100%">
-            <ChakraFlex width="100%" marginRight="sm" flexDirection="column">
+          {/* Phones (< sm): name and correct option stack; from sm they are side by side as before. */}
+          <ChakraFlex width="100%" flexDirection={{ base: 'column', sm: 'row' }}>
+            <ChakraFlex width="100%" marginRight={{ base: 0, sm: 'sm' }} flexDirection="column">
               <ChakraFormLabel>Question name</ChakraFormLabel>
               <ChakraInput
                 placeholder="Insert the question name..."
@@ -82,7 +83,12 @@ export const DiagnosticsPanelModalQuestions: FC = () => {
                 {...register(`questions.${index}.label`, { required: true })}
               />
             </ChakraFlex>
-            <ChakraFlex width="100%" marginLeft="sm" flexDirection="column">
+            <ChakraFlex
+              width="100%"
+              marginLeft={{ base: 0, sm: 'sm' }}
+              marginTop={{ base: 'md', sm: 0 }}
+              flexDirection="column"
+            >
               <ChakraFormLabel>Correct option</ChakraFormLabel>
               <ChakraSelect
                 placeholder="Insert the question answers..."

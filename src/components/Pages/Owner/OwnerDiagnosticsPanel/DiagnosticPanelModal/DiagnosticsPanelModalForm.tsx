@@ -11,6 +11,7 @@ import { useFormContext } from 'react-hook-form';
 import { DiagnosticDocumentWithId, testTypeOptions } from 'types';
 import { HtmlEditor } from 'components/common';
 
+// Phones (< sm): the side-by-side field pairs stack; from sm they are the same two columns as before.
 export const DiagnosticsPanelModalForm: FC = () => {
   const { register, watch, setValue } = useFormContext<DiagnosticDocumentWithId>();
 
@@ -25,7 +26,12 @@ export const DiagnosticsPanelModalForm: FC = () => {
 
   return (
     <>
-      <ChakraFlex width="100%" alignItems="center" marginBottom="md">
+      <ChakraFlex
+        width="100%"
+        alignItems={{ base: 'stretch', sm: 'center' }}
+        flexDirection={{ base: 'column', sm: 'row' }}
+        marginBottom="md"
+      >
         <ChakraFlex width="100%" flexDirection="column">
           <ChakraFormLabel>Diagnostic title</ChakraFormLabel>
           <ChakraInput
@@ -35,7 +41,12 @@ export const DiagnosticsPanelModalForm: FC = () => {
             {...register("title", { required: false })}
           />
         </ChakraFlex>
-        <ChakraFlex width="100%" flexDirection="column" marginLeft="sm">
+        <ChakraFlex
+          width="100%"
+          marginLeft={{ base: 0, sm: 'sm' }}
+          marginTop={{ base: 'md', sm: 0 }}
+          flexDirection="column"
+        >
           <ChakraFormLabel>Diagnostic author</ChakraFormLabel>
           <ChakraInput
             name="author"
@@ -45,7 +56,12 @@ export const DiagnosticsPanelModalForm: FC = () => {
           />
         </ChakraFlex>
       </ChakraFlex>
-      <ChakraFlex width="100%" alignItems="center" marginBottom="md">
+      <ChakraFlex
+        width="100%"
+        alignItems={{ base: 'stretch', sm: 'center' }}
+        flexDirection={{ base: 'column', sm: 'row' }}
+        marginBottom="md"
+      >
         <ChakraFlex width="100%" flexDirection="column">
           <ChakraFormLabel>Test Type</ChakraFormLabel>
           <ChakraInput
@@ -56,7 +72,12 @@ export const DiagnosticsPanelModalForm: FC = () => {
             {...register("name", { required: true })}
           />
         </ChakraFlex>
-        <ChakraFlex width="100%" marginLeft="sm" flexDirection="column">
+        <ChakraFlex
+          width="100%"
+          marginLeft={{ base: 0, sm: 'sm' }}
+          marginTop={{ base: 'md', sm: 0 }}
+          flexDirection="column"
+        >
           <ChakraFormLabel>Diagnostic category</ChakraFormLabel>
           <ChakraSelect
             disabled

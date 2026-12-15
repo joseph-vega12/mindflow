@@ -62,8 +62,16 @@ export const OwnerEssaysPanel: FC = () => {
 
   return (
     <ChakraFlex flexDirection="column">
-      <ChakraFlex marginBottom="md" justifyContent="space-between" alignItems="center">
-        <ChakraInputGroup width="340px">
+      {/* Phones: search and "Create new essay" stack full width; from md it is the same single row. */}
+      <ChakraFlex
+        marginBottom="md"
+        justifyContent="space-between"
+        alignItems={{ base: 'stretch', md: 'center' }}
+        flexDirection={{ base: 'column', md: 'row' }}
+        gap={{ base: 3, md: 0 }}
+        minW={0}
+      >
+        <ChakraInputGroup width={{ base: '100%', md: '340px' }}>
           <ChakraInput
             placeholder="Search Essays"
             borderRadius="sm"

@@ -11,6 +11,7 @@ import {
 
 import { Select } from '@chakra-ui/react';
 import { RangeDatepicker } from 'chakra-dayzed-datepicker';
+import { FacetFilter } from 'components/Pages/Owner/FacetFilter';
 import moment from 'moment';
 
 import { Controller, useForm, useFormContext } from 'react-hook-form';
@@ -85,6 +86,33 @@ export const ReportsPanelFilters: FC<any> = ({ selectedDates, setSelectedDates }
           <Icon size="sm" borderColor="gray.500" name="search" />
         </ChakraInputRightElement>
       </ChakraInputGroup>
+      {/* Below xl: compact filter buttons (each opens a small checklist) plus the date range, in one wrapping row,
+          instead of a long column of fields. From xl it's the original column in the 300px sidebar. */}
+      <ChakraFlex display={{ base: 'flex', xl: 'none' }} flexWrap="wrap" gap={2} alignItems="center" marginBottom="md">
+        <Controller
+          name="selectedClients"
+          control={control}
+          render={({ field: { value, onChange } }) => (
+            <FacetFilter label="Client" options={clientOptions ?? []} value={value} onChange={onChange} />
+          )}
+        />
+        <Controller
+          name="selectedTests"
+          control={control}
+          render={({ field: { value, onChange } }) => (
+            <FacetFilter label="Tests" options={testOptions} value={value} onChange={onChange} />
+          )}
+        />
+        <ChakraBox minW={0}>
+          <RangeDatepicker
+            name="selectedDates"
+            selectedDates={selectedDates}
+            onDateChange={setSelectedDates}
+            propsConfigs={{ inputProps: { size: 'sm', 'aria-label': 'Date of license activation' } }}
+          />
+        </ChakraBox>
+      </ChakraFlex>
+      <ChakraBox display={{ base: 'none', xl: 'block' }}>
       <ChakraBox marginBottom="md">
         Client
         <Controller
@@ -139,6 +167,7 @@ export const ReportsPanelFilters: FC<any> = ({ selectedDates, setSelectedDates }
           )}
         />
       </ChakraBox>
+    </ChakraBox>
     </ChakraFlex>
   );
 };

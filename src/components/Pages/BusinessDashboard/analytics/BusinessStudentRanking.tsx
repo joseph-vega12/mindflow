@@ -3,6 +3,7 @@ import React, { FC, useMemo } from 'react';
 import {
     Avatar as ChakraAvatar,
     AvatarBadge as ChakraAvatarBadge,
+    Box,
     Flex as ChakraFlex,
     GridItem as ChakraGridItem,
     Heading as ChakraHeading,
@@ -62,7 +63,18 @@ export const BusinessStudentRanking: FC<BusinessStudentRankingProps> = ({ title,
 
     return (
         <BaseCard title={title} borderRadius={18}>
-            <Table isPageable={false} hasHeading={false} columns={getTableColumns} data={data} />
+            {/* Below xl the ranking cards are ~320px wide: tighter cells and score badge so the badge isn't cut off. */}
+            <Box
+                minW={0}
+                sx={{
+                    '@media screen and (max-width: 79.99em)': {
+                        td: { paddingLeft: '0.5rem', paddingRight: '0.5rem', whiteSpace: 'normal' },
+                        'td .chakra-tag': { paddingInlineStart: '0.75rem', paddingInlineEnd: '0.75rem' }
+                    }
+                }}
+            >
+                <Table isPageable={false} hasHeading={false} columns={getTableColumns} data={data} />
+            </Box>
         </BaseCard>
     );
 };

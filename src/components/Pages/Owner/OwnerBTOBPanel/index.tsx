@@ -75,12 +75,14 @@ export const OwnerBTOBPanel: FC = () => {
 
   return (
     <ChakraFlex flexDirection="column">
-      <ChakraFlex marginBottom="lg" flexDirection={{ lg: 'row', md: 'column' }}>
+      {/* Below lg the two cards stack (phones included; before, phones had no value and fell back to a row). */}
+      <ChakraFlex marginBottom="lg" flexDirection={{ base: 'column', lg: 'row' }}>
         <BaseCard
           flex="1"
+          minW={{ base: 0, lg: 'auto' }}
           title="Newest companies!"
-          marginRight={{ lg: 'md', md: 'none' }}
-          marginBottom={{ md: 'md', lg: 'none' }}
+          marginRight={{ base: 'none', lg: 'md' }}
+          marginBottom={{ base: 'md', lg: 'none' }}
         >
           {getNewestBusinesses?.map((business, idx) => (
             <ChakraFlex
@@ -91,17 +93,21 @@ export const OwnerBTOBPanel: FC = () => {
                 marginBottom: 'md'
               }}
             >
+              {/* Phones: smaller logo (same image, scaled to fit) so the name keeps room; from sm unchanged. */}
               <ChakraFlex
-                width="186px"
-                height="100px"
+                width={{ base: '120px', sm: '186px' }}
+                height={{ base: '64px', sm: '100px' }}
+                flexShrink={0}
                 marginRight="md"
                 borderRadius="sm"
                 boxShadow="lg"
                 overflow="hidden"
               >
-                <ChakraImg width="100%" objectFit="none" src={usaTestPrep} />
+                <ChakraImg width="100%" objectFit={{ base: 'contain', sm: 'none' }} src={usaTestPrep} />
               </ChakraFlex>
-              <ChakraText fontWeight="bold">{business.name || '-'}</ChakraText>
+              <ChakraText fontWeight="bold" minW={0} wordBreak="break-word">
+                {business.name || '-'}
+              </ChakraText>
             </ChakraFlex>
           ))}
         </BaseCard>

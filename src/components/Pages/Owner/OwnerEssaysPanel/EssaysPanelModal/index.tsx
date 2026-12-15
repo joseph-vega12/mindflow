@@ -118,13 +118,28 @@ export const EssaysPanelModal: FC<EssaysPanelModalProps> = ({ editedEssay, isOpe
   return (
     <ChakraModal isCentered size="lg" scrollBehavior="inside" isOpen={isOpen} onClose={() => onClose()}>
       <ChakraModalOverlay />
-      <ChakraModalContent borderRadius="sm">
-        <ChakraModalHeader borderBottom="sm" borderBottomColor="gray.300">
+      {/* Below lg keep a 16px gutter each side and cap the height to the viewport so the body scrolls inside
+          the dialog; from lg up it is the same centred lg dialog as before. */}
+      <ChakraModalContent
+        borderRadius="sm"
+        mx={{ base: 4, lg: 'auto' }}
+        w={{ base: 'calc(100% - 2rem)', lg: '100%' }}
+        maxH={{ base: 'calc(100dvh - 2rem)', lg: 'calc(100% - 7.5rem)' }}
+        my={{ base: 4, lg: 'auto' }}
+        minW={0}
+      >
+        <ChakraModalHeader
+          borderBottom="sm"
+          borderBottomColor="gray.300"
+          pl={{ base: 4, md: 6 }}
+          pr={{ base: 12, lg: 6 }}
+          wordBreak="break-word"
+        >
           {isEditMode ? 'Edit Essay' : 'Create New Essay'}
         </ChakraModalHeader>
         <ChakraModalCloseButton top="12px" borderRadius="sm" />
 
-        <ChakraModalBody paddingY="lg">
+        <ChakraModalBody paddingY="lg" px={{ base: 4, md: 6 }} minW={0}>
           <ChakraFlex width="100%" height="100%" flexDirection="column">
             <FormProvider {...methods}>
               <EssaysPanelModalForm />
@@ -133,14 +148,30 @@ export const EssaysPanelModal: FC<EssaysPanelModalProps> = ({ editedEssay, isOpe
           </ChakraFlex>
         </ChakraModalBody>
 
-        <ChakraModalFooter borderTop="sm" borderTopColor="gray.300" justifyContent="space-between">
-          <ChakraText cursor="pointer" colorScheme="blue" marginRight="lg" onClick={() => onClose()}>
+        {/* Phones: full-width button(s) on top and "Close" centred below; from sm it is the same single row. */}
+        <ChakraModalFooter
+          borderTop="sm"
+          borderTopColor="gray.300"
+          justifyContent="space-between"
+          flexDirection={{ base: 'column-reverse', sm: 'row' }}
+          alignItems={{ base: 'stretch', sm: 'center' }}
+          px={{ base: 4, md: 6 }}
+        >
+          <ChakraText
+            cursor="pointer"
+            colorScheme="blue"
+            marginRight={{ base: 0, sm: 'lg' }}
+            marginTop={{ base: 3, sm: 0 }}
+            textAlign={{ base: 'center', sm: 'left' }}
+            onClick={() => onClose()}
+          >
             Close
           </ChakraText>
-          <ChakraFlex>
+          <ChakraFlex w={{ base: '100%', sm: 'auto' }} gap={{ base: 2, sm: 0 }}>
             {isEditMode && (
               <ChakraButton
-                marginRight="sm"
+                marginRight={{ base: 0, sm: 'sm' }}
+                flex={{ base: 1, sm: 'initial' }}
                 colorScheme="red"
                 borderRadius="sm"
                 variantColor="red"
@@ -152,6 +183,7 @@ export const EssaysPanelModal: FC<EssaysPanelModalProps> = ({ editedEssay, isOpe
               </ChakraButton>
             )}
             <ChakraButton
+              flex={{ base: 1, sm: 'initial' }}
               borderRadius="sm"
               colorScheme="blue"
               variantColor="blue"

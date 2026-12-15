@@ -1,6 +1,6 @@
 import React, { FC, useMemo } from 'react';
 
-import { Flex as ChakraFlex, Text as ChakraText, Tooltip as ChakraTooltip } from '@chakra-ui/react';
+import { Box as ChakraBox, Flex as ChakraFlex, Text as ChakraText, Tooltip as ChakraTooltip } from '@chakra-ui/react';
 
 import { formatTimestamp } from 'lib/utils';
 import { LicenseDocumentWithId } from 'types';
@@ -33,9 +33,63 @@ export const LicensePanelListing: FC<LicensePanelListingProps> = ({
   const getTableColumns = useMemo(() => {
     return [
       {
+        id: 'student',
         width: '20%',
         Header: 'Student',
-        accessor: (row: LicenseDocumentWithId) => (row.user ? `${row?.user?.firstName} ${row?.user?.lastName}` : '-')
+        accessor: (row: LicenseDocumentWithId) => {
+          const studentName = row.user ? `${row?.user?.firstName} ${row?.user?.lastName}` : '-';
+          // Values of the columns hidden on smaller screens (see `responsiveTableSx`), as a small line under the
+          // name: tablets/small laptops (md–xl) miss Duration + Activation; phones (< md) also Expiration + Status.
+          const details: { key: string; content: React.ReactNode; display: Record<string, string> }[] = [
+            { key: 'duration', content: `${row.durationDays} days`, display: { base: 'inline', xl: 'none' } },
+            {
+              key: 'activation',
+              content: `Activated ${row.activationDate ? formatTimestamp(row?.activationDate) : '-'}`,
+              display: { base: 'inline', xl: 'none' }
+            },
+            {
+              key: 'expiration',
+              content: `Expires ${row.expirationDate ? formatTimestamp(row?.expirationDate) : '-'}`,
+              display: { base: 'inline', md: 'none' }
+            },
+            {
+              key: 'status',
+              content: (
+                <ChakraText as="span" color={getLicenseStatusColor(row.status)}>
+                  {row.status}
+                </ChakraText>
+              ),
+              display: { base: 'inline', md: 'none' }
+            }
+          ];
+
+          return (
+            <ChakraFlex flexDirection="column" minW={0}>
+              <ChakraText
+                as="span"
+                whiteSpace={{ base: 'normal', xl: 'nowrap' }}
+                wordBreak={{ base: 'break-word', xl: 'normal' }}
+                fontSize={{ base: 'sm', md: 'inherit' }}
+              >
+                {studentName}
+              </ChakraText>
+              <ChakraText
+                display={{ base: 'block', xl: 'none' }}
+                fontSize="xs"
+                color="gray.500"
+                mt={0.5}
+                whiteSpace="normal"
+              >
+                {details.map(({ key, content, display }, index) => (
+                  <ChakraBox as="span" key={key} display={display}>
+                    {index > 0 ? ' · ' : ''}
+                    {content}
+                  </ChakraBox>
+                ))}
+              </ChakraText>
+            </ChakraFlex>
+          );
+        }
       },
       { width: '20%', Header: 'Duration Days', accessor: (row: LicenseDocumentWithId) => `${row.durationDays} days` },
       {
@@ -91,14 +145,35 @@ export const LicensePanelListing: FC<LicensePanelListingProps> = ({
     ];
   }, [data]);
 
+  // The seven columns (checkbox included) only fit from xl (1280px); below that the action icons ended up
+  // off-screen behind a sideways scroll. Same table, fewer columns; hidden values sit under the student name.
+  // Column order: 1 checkbox, 2 Student, 3 Duration, 4 Activation, 5 Expiration, 6 Status, 7 Actions.
+  //  - tablets / small laptops (md–xl): checkbox, Student, Expiration, Status, Actions
+  //  - phones (< md): checkbox, Student, Actions
+  // CSS rather than a JS breakpoint so it follows live resizes/rotation.
+  const responsiveTableSx = {
+    '@media screen and (max-width: 79.99em)': {
+      'th:nth-of-type(3), td:nth-of-type(3), th:nth-of-type(4), td:nth-of-type(4)': { display: 'none' },
+      'th:nth-of-type(2), td:nth-of-type(2)': { width: 'auto', minWidth: 0 }
+    },
+    '@media screen and (max-width: 47.99em)': {
+      // Primary column takes the remaining width so the table fills the card.
+      'th:nth-of-type(2), td:nth-of-type(2)': { width: '100%', minWidth: 0 },
+      'th:nth-of-type(5), td:nth-of-type(5), th:nth-of-type(6), td:nth-of-type(6)': { display: 'none' },
+      'th:last-of-type, td:last-of-type': { width: '96px', minWidth: 0 }
+    }
+  };
+
   return (
-    <Table
-      isPageable={true}
-      isLoading={isLoading}
-      columns={getTableColumns}
-      data={data}
-      isSelectable={true}
-      onSelectRows={(rows) => onSelectedRows((rows as unknown) as LicenseDocumentWithId[])}
-    />
+    <ChakraBox w="100%" minW={0} overflowX="auto" sx={responsiveTableSx}>
+      <Table
+        isPageable={true}
+        isLoading={isLoading}
+        columns={getTableColumns}
+        data={data}
+        isSelectable={true}
+        onSelectRows={(rows) => onSelectedRows((rows as unknown) as LicenseDocumentWithId[])}
+      />
+    </ChakraBox>
   );
 };

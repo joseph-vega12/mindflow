@@ -16,6 +16,7 @@ import { useFormContext } from 'react-hook-form';
 import { testTypeOptions, UserDetails, UserDetailsWithId, whereDidYouHearAboutUsOptions } from 'types';
 
 import { Icon } from 'components/common';
+import { FacetFilter, FacetOption } from 'components/Pages/Owner/FacetFilter';
 
 interface Props {
   students: UserDetailsWithId[];
@@ -27,20 +28,35 @@ export const StudentsPanelFilters: FC<Props> = ({ students, uniqueDistrictIds = 
   const form = useFormContext();
   const filterDifficultLevels = ['adult', 'college', 'high_school', 'middle_school'];
 
+  const studentFacets: { name: string; label: string; options: FacetOption[] }[] = [
+    { name: 'difficultLevel', label: 'Level', options: filterDifficultLevels.map((value) => ({ value, label: value })) },
+    {
+      name: 'testType',
+      label: 'Test',
+      options: Object.entries(testTypeOptions).map(([value, label]) => ({ value, label: String(label) }))
+    },
+    {
+      name: 'whereDidYouHearAboutUs',
+      label: 'From',
+      options: Object.entries(whereDidYouHearAboutUsOptions).map(([value, label]) => ({ value, label: String(label) }))
+    }
+  ];
+
   return (
     <>
       <ChakraFlex
         width="100%"
         marginBottom="lg"
         justifyContent="space-between"
-        flexDirection={{ md: 'column', lg: 'row' }}
+        // Phones stack like tablets (heading above the toggle + total); from lg it is the same single row.
+        flexDirection={{ base: 'column', lg: 'row' }}
       >
         <ChakraFlex width="100%" alignItems="center">
           <ChakraHeading fontSize="md" marginRight="md" whiteSpace="nowrap" textStyle="title-with-border-bottom">
             Data Display Filters
           </ChakraHeading>
         </ChakraFlex>
-        <ChakraFlex width="100%" alignItems="center" justifyContent={{ lg: 'flex-end', md: 'space-between' }}>
+        <ChakraFlex width="100%" alignItems="center" justifyContent={{ base: 'space-between', lg: 'flex-end' }}>
           <ChakraFlex alignItems="center" gridGap="md">
             <ChakraButton
               size="sm"
@@ -69,13 +85,32 @@ export const StudentsPanelFilters: FC<Props> = ({ students, uniqueDistrictIds = 
           </ChakraFlex>
         </ChakraFlex>
       </ChakraFlex>
-      <ChakraFlex width="100%" gridColumnGap="md" flexDirection={{ md: 'column', lg: 'row' }}>
+      {/* Below xl the inputs stack full width (phones and small laptops too, as on tablets — in one row at
+          992–1279px the selects were squeezed to "No Fi…"); from xl it is the same single row. */}
+      <ChakraFlex width="100%" gridColumnGap="md" flexDirection={{ base: 'column', xl: 'row' }}>
         <ChakraInputGroup marginBottom="md">
           <ChakraInput name="searchStudents" placeholder="Search Students" borderRadius="sm" {...form.register('searchStudents')} />
           <ChakraInputRightElement>
             <Icon size="sm" borderColor="gray.500" name="search" />
           </ChakraInputRightElement>
         </ChakraInputGroup>
+
+        {/* Below xl (not Clever view): Level, Test and From as compact filter buttons in one row, each opening a
+            short pick-one list. They set the same form fields as the dropdowns, which are the desktop (xl+) row. */}
+        {!showCleverOnly && (
+          <ChakraFlex display={{ base: 'flex', xl: 'none' }} flexWrap="wrap" gap={2} marginBottom="md">
+            {studentFacets.map(({ name, label, options }) => (
+              <FacetFilter
+                key={name}
+                single
+                label={label}
+                options={options}
+                value={options.filter(({ value }) => value === form.watch(name))}
+                onChange={(picked) => form.setValue(name, picked[0]?.value ?? '', { shouldDirty: true })}
+              />
+            ))}
+          </ChakraFlex>
+        )}
 
         {showCleverOnly ? (
           <>
@@ -131,7 +166,7 @@ export const StudentsPanelFilters: FC<Props> = ({ students, uniqueDistrictIds = 
             </ChakraInputGroup>
           </>
         ) : (
-          <>
+          <ChakraFlex display={{ base: 'none', xl: 'flex' }} width="100%" gridColumnGap="md">
             <ChakraInputGroup marginBottom="md">
               <ChakraInputLeftAddon
                 width="100px"
@@ -194,7 +229,7 @@ export const StudentsPanelFilters: FC<Props> = ({ students, uniqueDistrictIds = 
                 ))}
               </ChakraSelect>
             </ChakraInputGroup>
-          </>
+          </ChakraFlex>
         )}
       </ChakraFlex>
     </>

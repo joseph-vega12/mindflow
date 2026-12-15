@@ -2,6 +2,7 @@ import React, { FC, useMemo } from 'react';
 
 import {
   Flex as ChakraFlex,
+  FlexProps as ChakraFlexProps,
   FormControl as ChakraFormControl,
   FormLabel as ChakraFormLabel,
   Input as ChakraInput
@@ -34,6 +35,19 @@ import {
 } from 'types';
 import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import { db } from 'lib/firebase/firebaseInit';
+
+// Read-only detail fields: stacked on phones, two per row on tablets / small laptops (labels such as
+// "Amount of Purchased Licenses" otherwise wrapped and squeezed the inputs), unchanged from xl (1280px).
+const fieldRowProps: ChakraFlexProps = {
+  gridGap: { base: 'md', md: 'lg' },
+  flexDirection: { base: 'column', md: 'row' },
+  flexWrap: { md: 'wrap', xl: 'nowrap' },
+  sx: {
+    '@media screen and (min-width: 48em) and (max-width: 79.99em)': {
+      '& > *': { flex: '1 1 calc(50% - 0.75rem)', minWidth: 0 }
+    }
+  }
+};
 
 export const StudentDetails: FC = () => {
   const { firestore } = useFirebaseContext();
@@ -172,7 +186,7 @@ export const StudentDetails: FC = () => {
     <BasePage spacing="md">
       <BasePageTitle title="Student Details" paddingX="lg" paddingBottom="lg" showGoBack={true} />
       <ChakraFlex gridGap="xl" flexDirection="column">
-        <ChakraFlex gridGap="lg">
+        <ChakraFlex {...fieldRowProps}>
           <ChakraFormControl>
             <ChakraFormLabel>First Name</ChakraFormLabel>
             <ChakraInput borderRadius="sm" borderColor="gray.400" isDisabled={true} value={user?.firstName} />
@@ -190,7 +204,7 @@ export const StudentDetails: FC = () => {
             <ChakraInput borderRadius="sm" borderColor="gray.400" isDisabled={true} value={user?.email} />
           </ChakraFormControl>
         </ChakraFlex>
-        <ChakraFlex gridGap="lg">
+        <ChakraFlex {...fieldRowProps}>
           <ChakraFormControl>
             <ChakraFormLabel>License Status</ChakraFormLabel>
             <ChakraInput borderRadius="sm" borderColor="gray.400" isDisabled={true} value={user?.license?.status} />
@@ -228,7 +242,7 @@ export const StudentDetails: FC = () => {
         </ChakraFlex>
 
         {!!user?.whereDidYouHearAboutUs && (
-          <ChakraFlex gridGap="lg">
+          <ChakraFlex {...fieldRowProps}>
             <ChakraFormControl>
               <ChakraFormLabel>Where did you hear about us?</ChakraFormLabel>
               <ChakraInput
@@ -253,8 +267,9 @@ export const StudentDetails: FC = () => {
           </ChakraFlex>
         )}
 
-        <ChakraFlex width="100%" gridGap="lg" flexDirection="column">
-          <ChakraFlex gridGap="lg">
+        {/* Stat cards: stacked on phones, three per row from md as before. */}
+        <ChakraFlex width="100%" gridGap={{ base: 'md', md: 'lg' }} flexDirection="column">
+          <ChakraFlex gridGap={{ base: 'md', md: 'lg' }} flexDirection={{ base: 'column', md: 'row' }}>
             <AverageCard value={user?.level ?? 1} color="red" description="Level" icon="star" />
             <AverageCard
               value={Math.round(userStats?.comprehension?.averageComprehension) ?? '-'}
@@ -271,7 +286,7 @@ export const StudentDetails: FC = () => {
             />
           </ChakraFlex>
 
-          <ChakraFlex gridGap="lg">
+          <ChakraFlex gridGap={{ base: 'md', md: 'lg' }} flexDirection={{ base: 'column', md: 'row' }}>
             <AverageCard
               value={userStats?.wordSpeed?.bestWordSpeed ?? '-'}
               color="blue"
@@ -293,8 +308,14 @@ export const StudentDetails: FC = () => {
             />
           </ChakraFlex>
         </ChakraFlex>
-        <ChakraFlex height="100%" gridGap="lg">
-          <BaseCard width="fit-content" title="Student Activities Resume">
+        {/* Below xl the activities summary and the chart stack at full width (side by side they squeezed the
+            summary labels); from xl side by side as before. */}
+        <ChakraFlex height="100%" gridGap="lg" flexDirection={{ base: 'column', xl: 'row' }}>
+          <BaseCard
+            width={{ base: '100%', xl: 'fit-content' }}
+            minW={{ base: 0, xl: 'auto' }}
+            title="Student Activities Resume"
+          >
             <ActivitiesResume
               finishedBrainEye={userCounters?.brainEyeCoordination ?? 0}
               finishedDiagnostics={userCounters?.diagnostics ?? 0}
@@ -303,7 +324,7 @@ export const StudentDetails: FC = () => {
               finishedVideos={userCounters?.videos ?? 0}
             />
           </BaseCard>
-          <BaseCard title="Reading Speed and Comprehension History" width="100%">
+          <BaseCard title="Reading Speed and Comprehension History" width="100%" minW={{ base: 0, xl: 'auto' }}>
             <ChakraFlex width="100%" height="250px">
               <UserEvolutionChart stats={user?.activity?.stats} />
             </ChakraFlex>

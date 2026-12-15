@@ -79,8 +79,15 @@ export const OwnerBusinessApprovalsPanel: FC = () => {
 
   return (
     <ChakraFlex flexDirection="column">
-      <ChakraFlex marginBottom="md" justifyContent="space-between" alignItems="center">
-        <ChakraInputGroup width="340px">
+      {/* Phones: search and status filter stacked at full width; from md the row is unchanged. */}
+      <ChakraFlex
+        marginBottom="md"
+        justifyContent="space-between"
+        alignItems={{ base: 'stretch', md: 'center' }}
+        flexDirection={{ base: 'column', md: 'row' }}
+        gridGap={{ base: 'sm', md: 0 }}
+      >
+        <ChakraInputGroup width={{ base: '100%', md: '340px' }}>
           <ChakraInput
             placeholder="Search Business"
             borderRadius="sm"
@@ -101,7 +108,7 @@ export const OwnerBusinessApprovalsPanel: FC = () => {
           >
             Status
           </ChakraInputLeftAddon>
-          <ChakraSelect width="30%" borderLeftRadius="none" borderRightRadius="sm" name="status" {...form.register('status', { required: true })}>
+          <ChakraSelect width={{ base: 'auto', md: '30%' }} flex={{ base: 1, md: 'initial' }} minW={0} borderLeftRadius="none" borderRightRadius="sm" name="status" {...form.register('status', { required: true })}>
             <option value="">No Filter</option>
             {businessStatuses.map((value, idx) => (
               <option value={value} key={idx}>

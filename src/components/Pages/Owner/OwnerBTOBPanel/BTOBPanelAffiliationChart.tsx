@@ -16,7 +16,7 @@ export const BTOBPanelAffiliationChart: FC<BTOBPanelAffiliationChartProps> = ({ 
   }, [businesses]);
 
   return (
-    <BaseCard flex="1.8" title="Students Affiliation per Company">
+    <BaseCard flex="1.8" minW={{ base: 0, lg: 'auto' }} title="Students Affiliation per Company">
       <ResponsiveContainer width="100%" height="80%">
         <BarChart data={getTreatedData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" />
