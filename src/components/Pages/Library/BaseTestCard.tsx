@@ -18,6 +18,7 @@ interface BaseTestCardProps {
   onClick?: () => any;
   disabled?: boolean;
   desktopWidth?: number;
+  children?: React.ReactNode;
 }
 
 export const BaseTestCard: FC<BaseTestCardProps> = ({
@@ -31,27 +32,30 @@ export const BaseTestCard: FC<BaseTestCardProps> = ({
 }) => {
   const desktopW = `${desktopWidth}px`;
 
+  // Same card at every size. Below lg it fills its grid column, drops the fixed 500px height
+  // (the results table is only as tall as its rows) and uses a slightly smaller illustration.
   return (
     <BaseCard
       padding="unset"
-      width={{ base: '100%', md: desktopW }}
-      maxWidth={{ base: '100%', md: desktopW }}
-      height="500px"
+      width={{ base: '100%', lg: desktopW }}
+      maxWidth={{ base: '100%', lg: desktopW }}
+      height={{ base: 'auto', lg: '500px' }}
+      minW={0}
       flexShrink={0}
     >
       <ChakraFlex
-        gridGap="lg"
+        gridGap={{ base: 'md', lg: 'lg' }}
         padding="md"
-        paddingBottom="lg"
+        paddingBottom={{ base: 'md', lg: 'lg' }}
         alignItems="center"
         flexDirection="column"
         position="relative"
       >
         <ChakraFlex width="100%" justifyContent="flex-end" position="absolute" right="md">
-          {completed && <Icon name="check-circle" fontSize="3xl" color="green.500" />}
+          {completed && <Icon name="check-circle" fontSize={{ base: '2xl', lg: '3xl' }} color="green.500" />}
         </ChakraFlex>
         <ChakraFlex justifyContent="center">
-          <Icon ml={2} name={icon} fontSize="85px" />
+          <Icon ml={2} name={icon} fontSize={{ base: '72px', lg: '85px' }} />
         </ChakraFlex>
         <ChakraFlex width="fit-content" flexDirection="column" justifyContent="center">
           <ChakraHeading mb={0} fontSize="md" fontWeight="600" color="blue.800" px={1}>

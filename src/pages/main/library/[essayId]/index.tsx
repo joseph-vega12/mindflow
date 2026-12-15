@@ -14,9 +14,11 @@ import { useTestResultList } from 'lib/firebase';
 import { collection, doc, getDoc } from 'firebase/firestore';
 import { db } from 'lib/firebase/firebaseInit';
 
+// Desktop: fixed 220px results area (unchanged). Below lg the area is only as tall as its rows, up to 220px.
 const boxStyle = {
-  overflowY: 'scroll' as const,
-  height: '220px',
+  overflowY: { base: 'auto', lg: 'scroll' } as const,
+  height: { base: 'auto', lg: '220px' },
+  maxHeight: '220px',
   width: '100%',
   table: {
     display: 'table',
@@ -55,6 +57,36 @@ export const LibraryEssay: FC = () => {
       .map((keyStructure) => ({ ...keyStructure, value: get(essay, keyStructure.key) }))
       .filter((d) => d.value);
   }, [essay]);
+
+  const testCards = (
+    <>
+      <BaseTestCard
+        icon="practice_test"
+        label="Practice"
+        desktopWidth={250}
+        completed={!!practiceTestResults.length}
+        onClick={() => navigate(`/library/${essayId}/practice`)}
+      >
+        <Box sx={boxStyle}>
+          {/* @ts-ignore */}
+          <PracticeTestResultsTable data={practiceTestResults} isLoading={false} />
+        </Box>
+      </BaseTestCard>
+
+      <BaseTestCard
+        icon="brain_eye_coordination"
+        label="Brain-Eye Coordination"
+        desktopWidth={282}
+        completed={!!brainEyeTestResults.length}
+        onClick={() => navigate(`/library/${essayId}/brain-eye-coordination`)}
+      >
+        <Box sx={boxStyle}>
+          {/* @ts-ignore */}
+          <BrainEyeTestResultsTable data={brainEyeTestResults} />
+        </Box>
+      </BaseTestCard>
+    </>
+  );
 
   return (
     <BasePage width="100%" spacing="sm">
@@ -99,38 +131,19 @@ export const LibraryEssay: FC = () => {
       </BasePageTitle>
 
       <Loading isLoading={isLoading} width="100%">
+        {/* Below lg: compact cards in a grid, one column on phones and two on tablets.
+            lg+: the original row of fixed-width cards. */}
         <ChakraFlex
+          display={{ base: 'grid', lg: 'flex' }}
+          gridTemplateColumns={{ base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }}
           justifyContent="flex-start"
-          gridGap="lg"
+          gridGap={{ base: 4, lg: 'lg' }}
           width="100%"
-          flexDirection={{ base: 'column', md: 'row' }}
-          alignItems="flex-start"
+          minW={0}
+          flexDirection="row"
+          alignItems={{ base: 'stretch', lg: 'flex-start' }}
         >
-          <BaseTestCard
-            icon="practice_test"
-            label="Practice"
-            desktopWidth={250}
-            completed={!!practiceTestResults.length}
-            onClick={() => navigate(`/library/${essayId}/practice`)}
-          >
-            <Box sx={boxStyle}>
-              {/* @ts-ignore */}
-              <PracticeTestResultsTable data={practiceTestResults} isLoading={false} />
-            </Box>
-          </BaseTestCard>
-
-          <BaseTestCard
-            icon="brain_eye_coordination"
-            label="Brain-Eye Coordination"
-            desktopWidth={282}
-            completed={!!brainEyeTestResults.length}
-            onClick={() => navigate(`/library/${essayId}/brain-eye-coordination`)}
-          >
-            <Box sx={boxStyle}>
-              {/* @ts-ignore */}
-              <BrainEyeTestResultsTable data={brainEyeTestResults} />
-            </Box>
-          </BaseTestCard>
+          {testCards}
         </ChakraFlex>
       </Loading>
     </BasePage>
