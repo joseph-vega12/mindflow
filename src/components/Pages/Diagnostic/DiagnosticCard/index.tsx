@@ -1,17 +1,9 @@
-import React, { FC, useState } from 'react';
-import {
-  Box,
-  Button,
-  CircularProgress,
-  CircularProgressLabel,
-  Collapse,
-  Flex,
-  Text,
-  useBreakpointValue
-} from '@chakra-ui/react';
+import React, { FC } from 'react';
+import { Box, Button, CircularProgress, CircularProgressLabel, Flex, Text } from '@chakra-ui/react';
 import { useNavigate } from 'react-router-dom';
 
 import { DiagnosticCardRequirements } from './DiagnosticCardRequirements';
+import { CompactCardShell, CompactLockedNote, CompactResultBody } from './CompactDiagnosticCard';
 import { DiagnosticRequirements, DiagnosticResultDocumentWithId, ResumedDiagnosticDocumentWithId } from 'types';
 import { diagnosticRequirementsFulfilled } from 'lib/core/diagnostic';
 import { Icon, InfoDescription, Timer } from 'components/common';
@@ -23,6 +15,8 @@ interface DiagnosticCardProps {
   requirements: DiagnosticRequirements;
   result?: DiagnosticResultDocumentWithId;
   onGoToDiagnostic: (diagnostic: ResumedDiagnosticDocumentWithId) => void;
+  /** Phones/tablets (below lg): compact card with every detail visible. */
+  compact?: boolean;
 }
 
 export const DiagnosticCard: FC<DiagnosticCardProps> = ({
@@ -30,14 +24,44 @@ export const DiagnosticCard: FC<DiagnosticCardProps> = ({
   diagnostic,
   disabled = false,
   requirements,
-  onGoToDiagnostic
+  onGoToDiagnostic,
+  compact = false
 }) => {
   const navigate = useNavigate();
   const testResults = useTestResultList([]);
-  const isMobile = useBreakpointValue({ base: true, lg: false }) ?? true;
-  const [expanded, setExpanded] = useState(false);
 
-  const showDetails = !isMobile || expanded;
+  const goToResult = () => navigate(`/diagnostics/${diagnostic.id}/result`);
+
+  if (compact) {
+    if (!result && disabled) {
+      return (
+        <CompactCardShell name={diagnostic.name} status="locked" isHeaderDisabled>
+          <CompactLockedNote />
+        </CompactCardShell>
+      );
+    }
+
+    if (!result) {
+      const requirementsFulfilled = diagnosticRequirementsFulfilled(diagnostic, testResults);
+
+      return (
+        <CompactCardShell
+          name={diagnostic.name}
+          status={requirementsFulfilled ? 'available' : 'locked'}
+          isHeaderDisabled={!requirementsFulfilled}
+          onHeaderClick={() => onGoToDiagnostic(diagnostic)}
+        >
+          <DiagnosticCardRequirements requirements={requirements} variant="compact" mt={3} />
+        </CompactCardShell>
+      );
+    }
+
+    return (
+      <CompactCardShell name={diagnostic.name} status="completed">
+        <CompactResultBody result={result} onCheckResult={goToResult} />
+      </CompactCardShell>
+    );
+  }
 
   if (!result && disabled) {
     return (
@@ -80,26 +104,9 @@ export const DiagnosticCard: FC<DiagnosticCardProps> = ({
             <Icon name="unlock" size="sm" color="white" mr={2} mb={1} />
             {diagnostic.name}
           </Button>
-          {isMobile && (
-            <Button
-              size="sm"
-              variant="ghost"
-              flexShrink={0}
-              aria-label={expanded ? 'Hide details' : 'Show details'}
-              onClick={() => setExpanded((prev) => !prev)}
-            >
-              <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size="sm" />
-            </Button>
-          )}
         </Flex>
 
-        {isMobile ? (
-          <Collapse in={showDetails} animateOpacity>
-            <DiagnosticCardRequirements requirements={requirements} mt={{ base: 2, md: 'lg' }} />
-          </Collapse>
-        ) : (
-          <DiagnosticCardRequirements requirements={requirements} mt="lg" />
-        )}
+        <DiagnosticCardRequirements requirements={requirements} mt="lg" />
       </Box>
     );
   }
@@ -121,114 +128,35 @@ export const DiagnosticCard: FC<DiagnosticCardProps> = ({
           >
             {diagnostic.name}
           </Button>
-          {isMobile && (
-            <Button
-              size="sm"
-              variant="ghost"
-              flexShrink={0}
-              aria-label={expanded ? 'Hide details' : 'Show details'}
-              onClick={() => setExpanded((prev) => !prev)}
-            >
-              <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size="sm" />
-            </Button>
-          )}
         </Flex>
 
-        {isMobile && !expanded && (
-          <Flex align="center" justify="space-between" gap={3} px={1} mt={1} mb={1}>
-            <Text color="gray.600" fontSize="sm">
-              Score:{' '}
-              <Text as="span" fontWeight="600" color="green.600">
-                {resultDetails?.scorePercentage ?? 0}%
-              </Text>
+        <Box mt={4} display="flex" alignItems="center" flexDirection="column">
+          <Text color="gray.500" fontSize="sm">
+            Your score:
+          </Text>
+          <Box>
+            <CircularProgress value={resultDetails?.scorePercentage ?? 0} color="green.300" size="100px" my={2}>
+              <CircularProgressLabel>{resultDetails?.scorePercentage ?? 0}%</CircularProgressLabel>
+            </CircularProgress>
+          </Box>
+          <Box>
+            <Text color="gray.500" fontSize="sm" textAlign="center">
+              Total Time: <Timer time={resultDetails?.totalTime ?? 0} fontSize="sm" />
             </Text>
-            <Button
-              variant="outline"
-              colorScheme="blue"
-              size="sm"
-              onClick={() => navigate(`/diagnostics/${diagnostic.id}/result`)}
-            >
+          </Box>
+        </Box>
+        <Box py={4} px={2} bg="gray.100" textAlign="center">
+          <InfoDescription
+            label="Correct Answers"
+            description={`${resultDetails?.totalScore ?? 0}/${resultDetails?.totalOfQuestions ?? 0}`}
+            fontSize="sm"
+          />
+          <Box textAlign="center" my={3}>
+            <Button variant="outline" colorScheme="blue" size="sm" onClick={goToResult}>
               Check result
             </Button>
-          </Flex>
-        )}
-
-        {isMobile ? (
-          <Collapse in={showDetails} animateOpacity>
-            <Box mt={3} display="flex" alignItems="center" flexDirection="column">
-              <Text color="gray.500" fontSize="sm">
-                Your score:
-              </Text>
-              <Box>
-                <CircularProgress
-                  value={resultDetails?.scorePercentage ?? 0}
-                  color="green.300"
-                  size={{ base: '80px', md: '100px' }}
-                  my={2}
-                >
-                  <CircularProgressLabel>{resultDetails?.scorePercentage ?? 0}%</CircularProgressLabel>
-                </CircularProgress>
-              </Box>
-              <Box>
-                <Text color="gray.500" fontSize="sm" textAlign="center">
-                  Total Time: <Timer time={resultDetails?.totalTime ?? 0} fontSize="sm" />
-                </Text>
-              </Box>
-            </Box>
-            <Box py={3} px={2} bg="gray.100" textAlign="center" mt={2} borderBottomRadius="sm">
-              <InfoDescription
-                label="Correct Answers"
-                description={`${resultDetails?.totalScore ?? 0}/${resultDetails?.totalOfQuestions ?? 0}`}
-                fontSize="sm"
-              />
-              <Box textAlign="center" my={3}>
-                <Button
-                  variant="outline"
-                  colorScheme="blue"
-                  size="sm"
-                  onClick={() => navigate(`/diagnostics/${diagnostic.id}/result`)}
-                >
-                  Check result
-                </Button>
-              </Box>
-            </Box>
-          </Collapse>
-        ) : (
-          <>
-            <Box mt={4} display="flex" alignItems="center" flexDirection="column">
-              <Text color="gray.500" fontSize="sm">
-                Your score:
-              </Text>
-              <Box>
-                <CircularProgress value={resultDetails?.scorePercentage ?? 0} color="green.300" size="100px" my={2}>
-                  <CircularProgressLabel>{resultDetails?.scorePercentage ?? 0}%</CircularProgressLabel>
-                </CircularProgress>
-              </Box>
-              <Box>
-                <Text color="gray.500" fontSize="sm" textAlign="center">
-                  Total Time: <Timer time={resultDetails?.totalTime ?? 0} fontSize="sm" />
-                </Text>
-              </Box>
-            </Box>
-            <Box py={4} px={2} bg="gray.100" textAlign="center">
-              <InfoDescription
-                label="Correct Answers"
-                description={`${resultDetails?.totalScore ?? 0}/${resultDetails?.totalOfQuestions ?? 0}`}
-                fontSize="sm"
-              />
-              <Box textAlign="center" my={3}>
-                <Button
-                  variant="outline"
-                  colorScheme="blue"
-                  size="sm"
-                  onClick={() => navigate(`/diagnostics/${diagnostic.id}/result`)}
-                >
-                  Check result
-                </Button>
-              </Box>
-            </Box>
-          </>
-        )}
+          </Box>
+        </Box>
       </Box>
     </Box>
   );

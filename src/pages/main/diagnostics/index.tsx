@@ -1,6 +1,6 @@
 import React, { FC, useMemo, useState } from 'react';
 
-import { Box, Flex, SimpleGrid, Tab, TabList, TabPanel, TabPanels, Tabs } from '@chakra-ui/react';
+import { Box, SimpleGrid, Tab, TabList, TabPanel, TabPanels, Tabs } from '@chakra-ui/react';
 import { find, get, map } from 'lodash';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
@@ -250,10 +250,12 @@ export const Diagnostics: FC = ({}) => {
 
   const hasBonusTests = (diagnosticResultsQuery.data?.length ?? 0) >= 4;
 
+  // Phones and tablets (below lg): compact cards, one column on phones and two from md.
   const diagnosticsCards = (
-    <Flex direction="column" gap={4} w="100%" minW={0}>
+    <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} w="100%" minW={0}>
       {diagnosticResultsList?.map(({ diagnostic, result }) => (
         <DiagnosticCard
+          compact
           result={result}
           key={diagnostic.id}
           requirements={getDiagnosticRequirements(diagnostic)}
@@ -262,13 +264,14 @@ export const Diagnostics: FC = ({}) => {
           onGoToDiagnostic={(diagnostic) => handleSelectedDiagnostic(diagnostic)}
         />
       ))}
-    </Flex>
+    </SimpleGrid>
   );
 
   const bonusCards = (
-    <Flex direction="column" gap={4} w="100%" minW={0}>
+    <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} w="100%" minW={0}>
       {additionalDiagnosticResultsList?.map(({ diagnostic, result }) => (
         <AdditionalDiagnosticsCard
+          compact
           result={result}
           key={diagnostic.id}
           diagnostic={diagnostic}
@@ -276,7 +279,7 @@ export const Diagnostics: FC = ({}) => {
           onGoToDiagnostic={(diagnostic) => handleSelectedDiagnostic(diagnostic)}
         />
       ))}
-    </Flex>
+    </SimpleGrid>
   );
 
   return (

@@ -10,9 +10,11 @@ import { Icon } from 'components/common';
 
 interface Props extends BoxProps {
   requirements: DiagnosticRequirements;
+  /** Phones/tablets: tight rows with a "N more to go" hint, sized for the compact cards. */
+  variant?: 'default' | 'compact';
 }
 
-export const DiagnosticCardRequirements: FC<Props> = ({ requirements, ...rest }) => {
+export const DiagnosticCardRequirements: FC<Props> = ({ requirements, variant = 'default', ...rest }) => {
   const speedTestResults = useTestResultList(['speed-read']);
   const practiceResults = useTestResultList(['practice']);
   const brainEyeResults = useTestResultList(['brain-eye-coordination']);
@@ -21,6 +23,34 @@ export const DiagnosticCardRequirements: FC<Props> = ({ requirements, ...rest })
 
   if (!requirementsLenght) {
     return null;
+  }
+
+  if (variant === 'compact') {
+    return (
+      <Box {...rest}>
+        <Text color="gray.600" fontSize="sm" mb={1}>
+          Complete these tasks to unlock this test:
+        </Text>
+
+        {isNumber(requirements.practice) && requirements.practice > 0 && (
+          <CompactRequirement
+            label="Practice activities"
+            value={practiceResults.length}
+            requirementNumber={requirements.practice}
+            icon="book"
+          />
+        )}
+
+        {isNumber(requirements['speed-read']) && requirements['speed-read'] > 0 && (
+          <CompactRequirement
+            label="Speed read activities"
+            value={speedTestResults.length}
+            requirementNumber={requirements['speed-read']}
+            icon="speed-read"
+          />
+        )}
+      </Box>
+    );
   }
 
   return (
@@ -91,6 +121,43 @@ export const Requirement: FC<RequirementProps> = ({ label, icon, value, requirem
           )}
         </Flex>
       </Flex>
+    </Box>
+  );
+};
+
+/** One requirement as a tight row: icon, label and count on one line, progress bar and "N more to go" below. */
+const CompactRequirement: FC<Omit<RequirementProps, keyof BoxProps>> = ({ label, icon, value, requirementNumber }) => {
+  const done = Math.min(value, requirementNumber);
+  const remaining = requirementNumber - done;
+  const satisfied = remaining === 0;
+
+  return (
+    <Box py={2} borderTopWidth="1px" borderColor="gray.100" _first={{ borderTopWidth: 0 }}>
+      <Flex align="center" gap={2} minW={0}>
+        <Icon name={icon} size="sm" color={satisfied ? 'green.600' : 'teal.700'} flexShrink={0} />
+        <Text flex="1" minW={0} fontSize="sm" fontWeight="500" color="gray.700" noOfLines={1}>
+          {label}
+        </Text>
+        {satisfied ? (
+          <Icon name="check-circle" color="green.500" size="sm" flexShrink={0} />
+        ) : (
+          <Text fontSize="sm" fontWeight="600" color="gray.700" flexShrink={0}>
+            {done}/{requirementNumber}
+          </Text>
+        )}
+      </Flex>
+      <Progress
+        mt={1.5}
+        size="sm"
+        value={done}
+        max={requirementNumber}
+        borderRadius="md"
+        colorScheme={satisfied ? 'green' : 'teal'}
+        aria-label={`${label}: ${done} of ${requirementNumber}`}
+      />
+      <Text mt={1} fontSize="xs" color={satisfied ? 'green.600' : 'gray.500'}>
+        {satisfied ? 'Done' : `${remaining} more to go`}
+      </Text>
     </Box>
   );
 };
