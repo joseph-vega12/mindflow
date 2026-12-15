@@ -17,7 +17,7 @@ import {
   Text as ChakraText,
   useBoolean
 } from '@chakra-ui/react';
-import { GoogleReCaptcha } from 'react-google-recaptcha-v3';
+import { GoogleReCaptcha, GoogleReCaptchaProvider } from 'react-google-recaptcha-v3';
 import { toast } from 'react-toastify';
 import { useMutation, useQuery } from 'react-query';
 import axios from 'axios';
@@ -255,7 +255,12 @@ export const PublicSpeedReadHome: FC = () => {
   return (
     <ChakraFlex flexDirection="column" as="main">
       <BasePage background="white" spacing="md" position="relative" zIndex="1">
-        {isRecaptchaEnabled && <GoogleReCaptcha onVerify={(token) => setReCaptchaVerificationToken(token)} />}
+        {/* reCAPTCHA (and its corner badge) loads only on this page; it's removed again when you leave it. */}
+        {isRecaptchaEnabled && (
+          <GoogleReCaptchaProvider reCaptchaKey={process.env.REACT_APP_RECAPTCHA_KEY ?? ''}>
+            <GoogleReCaptcha onVerify={(token) => setReCaptchaVerificationToken(token)} />
+          </GoogleReCaptchaProvider>
+        )}
         <PageLoading isLoading={freeEssaysQuery.isLoading}>
           <BasePageTitle
             width="60%"

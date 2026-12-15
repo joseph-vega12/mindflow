@@ -28,11 +28,8 @@ import { PencilLoginPage } from 'pages/PencilLoginPage';
 import { BusinessDiscount } from 'pages/businessDiscount';
 import { BusinessDiscountCallback } from 'pages/businessDiscountCallback';
 
-import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3';
 import theme from 'theme';
 const queryClient = new QueryClient();
-
-const isRecaptchaEnabled = process.env.NODE_ENV === 'production' && !!process.env.REACT_APP_RECAPTCHA_KEY;
 
 function App() {
   const paypalOptions = {
@@ -42,7 +39,7 @@ function App() {
     components: 'buttons'
   };
 
-  const app = (
+  return (
     <PayPalScriptProvider options={paypalOptions}>
       <QueryClientProvider client={queryClient}>
         {/* <ReactQueryDevtools initialIsOpen={false} /> */}
@@ -81,16 +78,6 @@ function App() {
         <ToastContainer />
       </QueryClientProvider>
     </PayPalScriptProvider>
-  );
-
-  if (!isRecaptchaEnabled) {
-    return app;
-  }
-
-  return (
-    <GoogleReCaptchaProvider reCaptchaKey={process.env.REACT_APP_RECAPTCHA_KEY}>
-      {app}
-    </GoogleReCaptchaProvider>
   );
 }
 
