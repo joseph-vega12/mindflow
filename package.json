@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "env-cmd -f .env.development webpack serve --config ./webpack.dev.js",
     "prod": "env-cmd -f .env.production webpack serve --config ./webpack.prod.js",
-    "build": "env-cmd -f .env.production webpack --config ./webpack.prod.js",
+    "build": "NODE_ENV=production webpack --config ./webpack.prod.js",
     "deploy:functions": "firebase deploy --only functions",
     "deploy:rules": "firebase deploy --only firestore:rules",
     "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx}\""
