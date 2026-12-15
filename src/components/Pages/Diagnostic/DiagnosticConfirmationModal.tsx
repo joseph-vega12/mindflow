@@ -22,7 +22,9 @@ export const DiagnosticConfirmationModal: FC<Props> = ({ title, isOpen, onClose,
   return (
     <Modal blockScrollOnMount={false} isOpen={isOpen} isCentered onClose={onClose}>
       <ModalOverlay />
-      <ModalContent borderRadius="sm">
+      {/* Chakra's default dialog is maxW 'md' (448px) with no side margin, so it runs edge to edge on phones.
+          Keep a 16px gutter each side below sm (480px); from sm up it centres as before. */}
+      <ModalContent borderRadius="sm" mx={{ base: 4, sm: 'auto' }} w={{ base: 'calc(100% - 2rem)', sm: '100%' }}>
         <ModalHeader color="blue.500" fontWeight="bold" borderBottom="sm" borderBottomColor="gray.300">
           {title}
         </ModalHeader>

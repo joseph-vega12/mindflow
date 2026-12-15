@@ -1,7 +1,7 @@
 import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { get } from 'lodash';
-import { SimpleGrid } from '@chakra-ui/react';
+import { Grid, GridItem, useBreakpointValue } from '@chakra-ui/react';
 import { toast } from 'react-toastify';
 import { useMutation, useQuery, useQueryClient } from 'react-query';
 
@@ -11,7 +11,13 @@ import { Diagnostic, DiagnosticDocumentWithId, Essay, EssayDocumentWithId, UserT
 
 import { BasePage } from 'components/layout/Pages';
 
-import { TutorialInstructions, TutorialTimeline } from './index';
+import {
+  InlineTutorialVideo,
+  InlineWelcomeVideo,
+  TutorialInstructions,
+  TutorialTimeline,
+  TutorialWelcomeHeader
+} from './index';
 import { useAuthContext } from 'lib/firebase';
 import { collection, doc, getDocs, limit, query, updateDoc, where } from 'firebase/firestore';
 import { db } from 'lib/firebase/firebaseInit';
@@ -343,25 +349,54 @@ export const TutorialContainer: FC<Props> = ({}) => {
   const isInitialUserLoading = isLoadingUser && !user?.userDetails;
   const isLoading = pretestEssayQuery.isLoading || isInitialUserLoading;
 
+  // Below xl (phones, tablets, small laptops with the sidebar) the page is one column and each video sits
+  // directly under its timeline step. xl+ keeps the original two columns (videos left, timeline right);
+  // below 1280px that right column is too narrow for the timeline cards.
+  // Only one layout's players are mounted at a time, so the JW player ids stay unique.
+  const isStacked = useBreakpointValue({ base: true, xl: false }, { ssr: false }) ?? false;
+
+  const showWelcomeVideo = !tutorial.welcomeVideo;
+  const showTutorialVideo = canWatchTutorialVideo && !tutorial.tutorialVideo;
+
   return (
-    <BasePage boxShadow="none" spacing="md">
-      <SimpleGrid columns={2} spacing={10}>
-        <TutorialInstructions
-          onWelcomeVideoFinish={onWelcomeVideoFinish}
-          onTutorialVideoFinish={onTutorialVideoFinish}
-          showWelcomeVideo={!tutorial.welcomeVideo}
-          showTutorialVideo={canWatchTutorialVideo && !tutorial.tutorialVideo}
-        />
-        <TutorialTimeline
-          isLoading={isLoading}
-          handleStartVideo={handleStartVideo}
-          handleCompleteOnboarding={handleCompleteOnboarding}
-          tutorial={tutorial}
-          diagnostic={diagnosticQuery.data}
-          essay={pretestEssayQuery.data}
-          wordSpeed={checkTestResult.data?.wordSpeed}
-        />
-      </SimpleGrid>
+    <BasePage boxShadow="none" spacing="md" width="100%" minW={0} maxW="100%">
+      <Grid
+        templateColumns={{ base: 'minmax(0, 1fr)', xl: 'repeat(2, minmax(0, 1fr))' }}
+        gap={{ base: 0, xl: 10 }}
+        w="100%"
+        minW={0}
+      >
+        {/* Same keys in both layouts so the timeline is never remounted when the layout switches. */}
+        <GridItem key="intro" minW={0}>
+          {isStacked ? (
+            <TutorialWelcomeHeader />
+          ) : (
+            <TutorialInstructions
+              onWelcomeVideoFinish={onWelcomeVideoFinish}
+              onTutorialVideoFinish={onTutorialVideoFinish}
+              showWelcomeVideo={showWelcomeVideo}
+              showTutorialVideo={showTutorialVideo}
+            />
+          )}
+        </GridItem>
+        <GridItem key="timeline" minW={0}>
+          <TutorialTimeline
+            isLoading={isLoading}
+            handleStartVideo={handleStartVideo}
+            handleCompleteOnboarding={handleCompleteOnboarding}
+            tutorial={tutorial}
+            diagnostic={diagnosticQuery.data}
+            essay={pretestEssayQuery.data}
+            wordSpeed={checkTestResult.data?.wordSpeed}
+            welcomeSlot={
+              isStacked ? <InlineWelcomeVideo isVisible={showWelcomeVideo} onFinish={onWelcomeVideoFinish} /> : null
+            }
+            tutorialSlot={
+              isStacked ? <InlineTutorialVideo isVisible={showTutorialVideo} onFinish={onTutorialVideoFinish} /> : null
+            }
+          />
+        </GridItem>
+      </Grid>
     </BasePage>
   );
 };

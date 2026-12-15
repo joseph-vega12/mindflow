@@ -1,0 +1,82 @@
+/*
+ * Responsive overrides for react-toastify. Loaded after 'react-toastify/dist/ReactToastify.css'.
+ * Only applies below the app's lg breakpoint (62em / 992px, where the bottom tab nav replaces the
+ * sidebar), so desktop toasts keep the library defaults.
+ */
+
+@media only screen and (max-width: 61.99em) {
+  .Toastify {
+    --toastify-font-family: 'Roboto', sans-serif;
+    --toastify-toast-min-height: 52px;
+    --toastify-toast-bd-radius: 12px;
+    /* Extra right padding keeps text clear of the absolutely positioned close button. */
+    --toastify-toast-padding: 10px 32px 10px 12px;
+    --toastify-toast-offset: 12px;
+  }
+
+  .Toastify__toast {
+    font-size: 15px;
+    line-height: 1.4;
+    margin-bottom: 8px;
+    /* Lift the toast off white pages: soft outline, layered shadow and a type-colored accent edge. */
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-left: 4px solid var(--toast-accent, #94a3b8);
+    box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.25), 0 2px 6px rgba(15, 23, 42, 0.12);
+  }
+
+  .Toastify__toast--info {
+    --toast-accent: var(--toastify-color-info);
+  }
+  .Toastify__toast--success {
+    --toast-accent: var(--toastify-color-success);
+  }
+  .Toastify__toast--warning {
+    --toast-accent: var(--toastify-color-warning);
+  }
+  .Toastify__toast--error {
+    --toast-accent: var(--toastify-color-error);
+  }
+
+  .Toastify__toast-icon {
+    width: 18px;
+    margin-inline-end: 10px;
+  }
+
+  /* Bottom positions must clear the mobile bottom tab nav (64px, see ResponsiveNav). */
+  .Toastify__toast-container--bottom-left,
+  .Toastify__toast-container--bottom-center,
+  .Toastify__toast-container--bottom-right {
+    bottom: calc(64px + var(--toastify-toast-offset) + env(safe-area-inset-bottom));
+  }
+}
+
+/* Tablets: a slightly wider card in the usual corner. */
+@media only screen and (min-width: 481px) and (max-width: 61.99em) {
+  .Toastify {
+    --toastify-toast-width: 360px;
+  }
+}
+
+/*
+ * Phones: the library makes toasts edge-to-edge, square and flush to the screen top. Inset them as
+ * floating cards instead, below the notch / status bar (safe-area insets matter in the iOS app).
+ */
+@media only screen and (max-width: 480px) {
+  .Toastify__toast-container {
+    width: auto;
+    left: calc(var(--toastify-toast-offset) + env(safe-area-inset-left));
+    right: calc(var(--toastify-toast-offset) + env(safe-area-inset-right));
+  }
+
+  .Toastify__toast-container--top-left,
+  .Toastify__toast-container--top-center,
+  .Toastify__toast-container--top-right {
+    top: calc(var(--toastify-toast-offset) + env(safe-area-inset-top));
+  }
+
+  .Toastify__toast {
+    font-size: 14px;
+    margin-bottom: 8px;
+    border-radius: var(--toastify-toast-bd-radius);
+  }
+}

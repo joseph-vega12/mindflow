@@ -1,6 +1,6 @@
 import React, { FC, useEffect, useState } from 'react';
 
-import { Box, Divider, Flex, Text } from '@chakra-ui/react';
+import { Box, BoxProps, Divider, Flex, Text } from '@chakra-ui/react';
 
 import { Icon } from 'components/common';
 import { VideoPlayer } from 'components/common';
@@ -13,6 +13,12 @@ interface Props {
   showWelcomeVideo: boolean;
   showTutorialVideo: boolean;
 }
+
+const WELCOME_VIDEO = { id: 'welcome', url: 'https://cdn.jwplayer.com/videos/0kIYNF2I.mp4', caption: 'Welcome to MindFlow & Onboarding' };
+const TUTORIAL_VIDEO = { id: 'tutorial', url: 'https://cdn.jwplayer.com/videos/3nQyI6Nj.mp4', caption: 'How does MindFlow work?' };
+
+const TUTORIAL_INTRO =
+  'Now it’s your turn! Watch the video to understand how you use the platform. Learn about the different techniques, the components of the platform, and how the system tracks your progress and improvements.';
 
 // Once a JW player has mounted, keep it mounted for this page session.
 // Unmounting after "complete" races JW's DOM teardown and blanks the page
@@ -29,31 +35,134 @@ const useStickyMount = (shouldShow: boolean) => {
   return mounted;
 };
 
-const CompletedBanner: FC<{ label: string; mb?: number | string }> = ({ label, mb }) => (
+// Layout props that hide a mounted section without unmounting it.
+const collapseProps = (isVisible: boolean): BoxProps => ({
+  maxH: isVisible ? 'none' : '0px',
+  opacity: isVisible ? 1 : 0,
+  overflow: 'hidden',
+  pointerEvents: isVisible ? 'auto' : 'none',
+  'aria-hidden': !isVisible
+});
+
+const CompletedBanner: FC<{ label: string; mb?: BoxProps['mb'] }> = ({ label, mb }) => (
   <Box
-    borderRadius={20}
+    borderRadius={{ base: 'xl', md: 20 }}
     textAlign="center"
     shadow="md"
     mb={mb}
     bg="green.50"
     borderWidth={1}
     borderColor="green.200"
-    py={7}
+    py={{ base: 4, md: 7 }}
     px={4}
+    w="100%"
+    minW={0}
+    maxW="100%"
   >
-    <Text fontSize="xl" color="green.700" fontWeight="bold">
+    <Text fontSize={{ base: 'md', md: 'lg', xl: 'xl' }} color="green.700" fontWeight="bold" wordBreak="break-word">
       {label}
     </Text>
   </Box>
 );
 
+interface VideoCardProps extends BoxProps {
+  video: typeof WELCOME_VIDEO;
+  isVisible: boolean;
+  onFinish: () => void;
+}
+
+const VideoCard: FC<VideoCardProps> = ({ video, isVisible, onFinish, ...rest }) => (
+  <Box
+    borderRadius={{ base: 'xl', md: 20 }}
+    overflow="hidden"
+    textAlign="center"
+    shadow="md"
+    w="100%"
+    minW={0}
+    maxW="100%"
+    {...collapseProps(isVisible)}
+    {...rest}
+  >
+    <VideoPlayer id={video.id} videoUrl={video.url} onFinish={onFinish} isActive={isVisible} />
+    <Text
+      fontSize={{ base: 'md', md: 'lg', xl: 'xl' }}
+      bg="white"
+      py={{ base: 4, md: 7 }}
+      px={4}
+      borderWidth={1}
+      borderStyle="solid"
+      wordBreak="break-word"
+    >
+      {video.caption}
+    </Text>
+  </Box>
+);
+
+/** "Welcome to MindFlow, <name>!" intro with its divider. Top of the page when stacked, top of the left column on desktop. */
+export const TutorialWelcomeHeader: FC<BoxProps> = (props) => {
+  const { user } = useAuthContext();
+
+  return (
+    <Box w="100%" minW={0} maxW="100%" {...props}>
+      <Flex flexDirection={{ base: 'column', xl: 'row' }} alignItems="center" w="100%" minW={0}>
+        <Icon name="welcome" fontSize={{ base: '4xl', md: '5xl', xl: '6xl' }} />
+        <Text
+          as="p"
+          fontWeight="bold"
+          color="gray.600"
+          fontSize={{ base: 'sm', md: 'md' }}
+          textAlign={{ base: 'center', xl: 'left' }}
+          mt={{ base: 3, xl: 0 }}
+          ml={{ base: 0, xl: 8 }}
+          mr={{ base: 0, xl: 2 }}
+          minW={0}
+          wordBreak="break-word"
+        >
+          Welcome to MindFlow, {user?.userDetails?.firstName}! <br />
+          Follow the next steps to learn how the platform works and to begin your speed reading training.
+        </Text>
+      </Flex>
+
+      <Divider borderTopColor="teal.500" mt={4} mb={{ base: 6, xl: 10 }} borderTopWidth={2} />
+    </Box>
+  );
+};
+
+interface InlineVideoProps {
+  isVisible: boolean;
+  onFinish: () => void;
+}
+
+/** Welcome video rendered directly under timeline step 1 (stacked layout, below xl). */
+export const InlineWelcomeVideo: FC<InlineVideoProps> = ({ isVisible, onFinish }) => {
+  const mounted = useStickyMount(isVisible);
+  if (!mounted) return null;
+
+  return <VideoCard video={WELCOME_VIDEO} isVisible={isVisible} onFinish={onFinish} mt={isVisible ? 3 : 0} />;
+};
+
+/** Intro + tutorial video rendered directly under timeline step 4 (stacked layout, below xl). */
+export const InlineTutorialVideo: FC<InlineVideoProps> = ({ isVisible, onFinish }) => {
+  const mounted = useStickyMount(isVisible);
+  if (!mounted) return null;
+
+  return (
+    <Box w="100%" minW={0} mt={isVisible ? 3 : 0} {...collapseProps(isVisible)}>
+      <Text as="p" fontWeight="bold" color="gray.600" fontSize={{ base: 'sm', md: 'md' }} mb={3} wordBreak="break-word">
+        {TUTORIAL_INTRO}
+      </Text>
+      <VideoCard video={TUTORIAL_VIDEO} isVisible={isVisible} onFinish={onFinish} />
+    </Box>
+  );
+};
+
+/** Desktop (xl+) left column: header, welcome video, tutorial section and completion banners. */
 export const TutorialInstructions: FC<Props> = ({
   onWelcomeVideoFinish,
   onTutorialVideoFinish,
   showWelcomeVideo,
   showTutorialVideo
 }) => {
-  const { user } = useAuthContext();
   const welcomeMounted = useStickyMount(showWelcomeVideo);
   const tutorialMounted = useStickyMount(showTutorialVideo);
 
@@ -66,95 +175,51 @@ export const TutorialInstructions: FC<Props> = ({
   }, [showWelcomeVideo, showTutorialVideo]);
 
   return (
-    <Box d="flex" flexDir="column">
-      <Flex flexDirection={{ lg: 'row', md: 'column' }} alignItems="center">
-        <Icon name="welcome" fontSize="6xl" />
-        <Text as="p" fontWeight="bold" color="gray.600" ml={{ lg: 8, md: 0 }} mr={{ lg: 2, md: 0 }}>
-          Welcome to MindFlow, {user?.userDetails?.firstName}! <br />
-          Follow the next steps to learn how the platform works and to begin your speed reading training.
-        </Text>
-      </Flex>
-
-      <Divider borderTopColor="teal.500" mt={4} mb={10} borderTopWidth={2} />
+    <Box d="flex" flexDir="column" w="100%" minW={0} maxW="100%">
+      <TutorialWelcomeHeader />
 
       {welcomeMounted && (
-        <Box
-          borderRadius={20}
-          overflow="hidden"
-          textAlign="center"
-          shadow="md"
-          mb={showWelcomeVideo ? 14 : 0}
-          maxH={showWelcomeVideo ? 'none' : '0px'}
-          opacity={showWelcomeVideo ? 1 : 0}
-          pointerEvents={showWelcomeVideo ? 'auto' : 'none'}
-          aria-hidden={!showWelcomeVideo}
-        >
-          <VideoPlayer
-            id="welcome"
-            videoUrl="https://cdn.jwplayer.com/videos/0kIYNF2I.mp4"
-            onFinish={onWelcomeVideoFinish}
-            isActive={showWelcomeVideo}
-          />
-          <Text fontSize="xl" bg="white" py={7} borderWidth={1} borderStyle="solid">
-            Welcome to MindFlow & Onboarding
-          </Text>
-        </Box>
+        <VideoCard
+          video={WELCOME_VIDEO}
+          isVisible={showWelcomeVideo}
+          onFinish={onWelcomeVideoFinish}
+          mb={showWelcomeVideo ? { base: 8, xl: 14 } : 0}
+        />
       )}
 
-      {((welcomeMounted && !showWelcomeVideo) || !welcomeMounted) && (
-        <CompletedBanner label="Welcome video completed" mb={14} />
-      )}
+      {!showWelcomeVideo && <CompletedBanner label="Welcome video completed" mb={{ base: 8, xl: 14 }} />}
 
       {(tutorialMounted || showTutorialVideo) && (
-        <Box id="tutorial-section">
+        <Box id="tutorial-section" w="100%" minW={0} maxW="100%">
           <Box
             display="flex"
-            flexDirection={{ lg: 'row', md: 'column' }}
-            maxH={showTutorialVideo ? 'none' : '0px'}
-            opacity={showTutorialVideo ? 1 : 0}
-            overflow="hidden"
-            pointerEvents={showTutorialVideo ? 'auto' : 'none'}
-            aria-hidden={!showTutorialVideo}
-            mb={showTutorialVideo ? 0 : 0}
+            flexDirection={{ base: 'column', xl: 'row' }}
+            alignItems={{ base: 'center', xl: 'stretch' }}
+            {...collapseProps(showTutorialVideo)}
           >
-            <Icon name="ready-set-go" fontSize="6xl" />
+            <Icon name="ready-set-go" fontSize={{ base: '4xl', md: '5xl', xl: '6xl' }} />
 
-            <Text as="p" fontWeight="bold" color="gray.600" ml={{ lg: 8, md: 0 }} mr={{ lg: 2, md: 0 }}>
-              Now it’s your turn! Watch the video to understand how you use the platform. Learn about the different
-              techniques, the components of the platform, and how the system tracks your progress and improvements.
+            <Text
+              as="p"
+              fontWeight="bold"
+              color="gray.600"
+              fontSize={{ base: 'sm', md: 'md' }}
+              textAlign={{ base: 'center', xl: 'left' }}
+              mt={{ base: 3, xl: 0 }}
+              ml={{ base: 0, xl: 8 }}
+              mr={{ base: 0, xl: 2 }}
+              minW={0}
+              wordBreak="break-word"
+            >
+              {TUTORIAL_INTRO}
             </Text>
           </Box>
 
-          <Box
-            maxH={showTutorialVideo ? 'none' : '0px'}
-            opacity={showTutorialVideo ? 1 : 0}
-            overflow="hidden"
-            pointerEvents={showTutorialVideo ? 'auto' : 'none'}
-            aria-hidden={!showTutorialVideo}
-          >
-            <Divider borderTopColor="teal.500" mt={4} mb={10} borderTopWidth={2} />
+          <Box {...collapseProps(showTutorialVideo)}>
+            <Divider borderTopColor="teal.500" mt={4} mb={{ base: 6, xl: 10 }} borderTopWidth={2} />
           </Box>
 
-          <Box
-            borderRadius={20}
-            overflow="hidden"
-            textAlign="center"
-            shadow="md"
-            maxH={showTutorialVideo ? 'none' : '0px'}
-            opacity={showTutorialVideo ? 1 : 0}
-            pointerEvents={showTutorialVideo ? 'auto' : 'none'}
-            aria-hidden={!showTutorialVideo}
-          >
-            <VideoPlayer
-              id="tutorial"
-              videoUrl="https://cdn.jwplayer.com/videos/3nQyI6Nj.mp4"
-              onFinish={onTutorialVideoFinish}
-              isActive={showTutorialVideo}
-            />
-            <Text fontSize="xl" bg="white" py={7} borderWidth={1} borderStyle="solid">
-              How does MindFlow work?
-            </Text>
-          </Box>
+          <VideoCard video={TUTORIAL_VIDEO} isVisible={showTutorialVideo} onFinish={onTutorialVideoFinish} />
 
           {tutorialMounted && !showTutorialVideo && <CompletedBanner label="Tutorial video completed" />}
         </Box>
