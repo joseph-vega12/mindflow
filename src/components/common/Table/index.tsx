@@ -30,6 +30,8 @@ interface TableProps {
   isSelectable?: boolean;
   hasHeading?: boolean;
   onSelectRows?: (rows: Row[]) => void;
+  /** Optional extra props for a body row, from its original data (e.g. a highlight style). */
+  getRowProps?: (original: Record<string, any>) => Record<string, any>;
 }
 
 export const Table: FC<TableProps> = ({
@@ -40,7 +42,8 @@ export const Table: FC<TableProps> = ({
   isPageable,
   isSelectable,
   hasHeading,
-  onSelectRows
+  onSelectRows,
+  getRowProps
 }) => {
   const {
     rows,
@@ -117,7 +120,12 @@ export const Table: FC<TableProps> = ({
             prepareRow(row);
 
             return (
-              <RowComponent border {...row.getRowProps()} key={row.getRowProps().key}>
+              <RowComponent
+                border
+                {...row.getRowProps()}
+                {...(getRowProps ? getRowProps(row.original) : {})}
+                key={row.getRowProps().key}
+              >
                 {row.cells.map((cell) => (
                   <CellComponent
                     {...cell.getCellProps()}
