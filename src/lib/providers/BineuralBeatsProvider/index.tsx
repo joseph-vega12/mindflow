@@ -15,7 +15,7 @@ export const BineauralBeatsProvider: FC<Props> = ({ children }) => {
   const [playlist] = playlists ?? [];
 
   const [currentAudio, setCurrentAudio] = useState<JWPlayerVideo | null>(null);
-  const [isPlaying, { audio, setVolume, onToggleAudio, setSource, audioIsLoading, volume, duration }] = useAudio();
+  const [isPlaying, { audio, setVolume, onToggleAudio, setSource, audioIsLoading, volume, duration }] = useAudio(undefined, { webAudioVolumeFallback: true });
 
   // Diagnostics should not play any bineural
   const isDiagnostic = useMatch('/diagnostics/:diagnosticId');
